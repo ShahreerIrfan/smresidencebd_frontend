@@ -23,5 +23,6 @@ From this directory run `docker compose up --build -d`. The multi-stage image se
 
 ## Dokploy
 
-Create an Application connected to this repository. With the repository root as the source directory, select the Dockerfile build type, set Docker File to `frontend/Dockerfile` and Docker Context Path to `frontend`. Deploy and add your domain with container port `3000` and HTTPS enabled. Point the domain's DNS record at the server. [Dokploy build settings](https://docs.dokploy.com/docs/core/applications/build-type)
-# smresidencebd_frontend
+Create an Application connected to this frontend repository. Select the Dockerfile build type, set Docker File to `Dockerfile` and Docker Context Path to `.`. Deploy and add your domain with container port `3000` and HTTPS enabled. Point the domain's DNS record at the server. [Dokploy build settings](https://docs.dokploy.com/docs/core/applications/build-type)
+
+Commit both `package.json` and `package-lock.json` when changing dependencies. The Docker build uses `npm ci` with development and optional dependencies for TypeScript, Tailwind and platform-specific binaries.

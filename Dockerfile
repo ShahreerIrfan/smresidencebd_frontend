@@ -1,8 +1,8 @@
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 STANDALONE_BUILD=1
-COPY package*.json ./
-RUN npm ci
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev --include=optional
 COPY . .
 RUN npm run build
 
