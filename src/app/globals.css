@@ -78,6 +78,7 @@ h1 {
   margin: 26px 0 18px;
 }
 h1 em {
+  display: block;
   font-style: normal;
   color: var(--clay);
 }
@@ -119,6 +120,52 @@ h1 em {
   width: 100%;
   height: auto;
   display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draft-stage {
+    background: url("/images/residence-sketch.webp") center / contain no-repeat;
+    position: relative;
+  }
+  .draft-stage img {
+    animation: fill-drawing 4.5s ease-in-out both;
+  }
+  .draft-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0 4% auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--clay) 15% 85%,
+      transparent
+    );
+    animation: drafting-rule 4.5s ease-in-out both;
+  }
+}
+@keyframes fill-drawing {
+  0%,
+  12% {
+    clip-path: inset(100% 0 0);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes drafting-rule {
+  0%,
+  12% {
+    top: 100%;
+    opacity: 0;
+  }
+  22%,
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    top: 0;
+    opacity: 0;
+  }
 }
 figcaption {
   padding: 0 20px 15px;

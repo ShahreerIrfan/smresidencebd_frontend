@@ -3,12 +3,10 @@ export function LaunchNotice() {
     <section className="notice" aria-labelledby="launch-title">
       <p className="eyebrow flex items-center gap-3">
         <span aria-hidden="true" />
-        ওয়েবসাইট নির্মাণাধীন
+        নতুন ঠিকানা গড়ে উঠছে
       </p>
       <h1 id="launch-title">
-        নতুন ঠিকানা
-        <br />
-        <em>গড়ে উঠছে।</em>
+        ওয়েবসাইট <em>নির্মাণাধীন</em>
       </h1>
       <p className="message">
         ইটের পর ইট গেঁথে যেমন ঘর তৈরি হয়, তেমনি যত্নে আমরা সাজাচ্ছি আমাদের নতুন
