@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f7f4ec;
+  --ink: #302f29;
+  --muted: #625e51;
+  --clay: #a95235;
+  --rule: #d6d0c0;
+  --serif: "Noto Serif Bengali Variable", serif;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans Bengali Variable", sans-serif;
+}
+.sheet {
+  width: min(89%, 1440px);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.mast {
+  min-height: 100px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font-family: var(--serif);
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 650;
+}
+.mark {
+  background: var(--clay);
+  color: var(--paper);
+  width: 39px;
+  height: 44px;
+  display: grid;
+  place-content: center;
+  font:
+    37px/1 Georgia,
+    serif;
+}
+.status {
+  font-size: 13px;
+  color: var(--muted);
+}
+.status i {
+  background: #7b815b;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  align-items: center;
+  padding: clamp(50px, 6vw, 100px) 0;
+}
+.notice {
+  position: relative;
+  z-index: 1;
+}
+.eyebrow {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--clay);
+}
+.eyebrow span {
+  width: 33px;
+  height: 1px;
+  background: currentColor;
+}
+h1 {
+  font: 570 clamp(55px, 6vw, 96px)/1.35 var(--serif);
+  letter-spacing: -0.045em;
+  margin: 26px 0 18px;
+}
+h1 em {
+  font-style: normal;
+  color: var(--clay);
+}
+.message,
+.return {
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.95;
+  color: var(--muted);
+  max-width: 37ch;
+}
+.return {
+  margin-top: 16px;
+}
+.drawing {
+  position: relative;
+  margin: 0;
+  background-image:
+    linear-gradient(#ada18516 1px, transparent 1px),
+    linear-gradient(90deg, #ada18516 1px, transparent 1px);
+  background-size: 27px 27px;
+  border: 1px solid var(--rule);
+}
+.drawing::before,
+.drawing::after {
+  content: "+";
+  position: absolute;
+  font: 18px/1 monospace;
+  color: #897a61;
+}
+.drawing::before {
+  top: -9px;
+  left: -5px;
+}
+.drawing::after {
+  bottom: -9px;
+  right: -5px;
+}
+.drawing img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+figcaption {
+  padding: 0 20px 15px;
+  font-size: 12px;
+  color: var(--muted);
+}
+figcaption span {
+  color: var(--clay);
+  margin: 0 6px;
+}
+.footer {
+  border-top: 1px solid var(--rule);
+  min-height: 65px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.footer [lang="en"] {
+  font: 10px/1.5 monospace;
+  letter-spacing: 0.15em;
+}
+@media (max-width: 760px) {
+  .mast {
+    min-height: 76px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 48px 0 35px;
+  }
+  .notice h1 {
+    margin-top: 20px;
+  }
+  .drawing {
+    width: min(100%, 540px);
+    justify-self: center;
+  }
+  .mark {
+    width: 32px;
+    height: 36px;
+    font-size: 30px;
+  }
+}
