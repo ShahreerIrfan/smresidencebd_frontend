@@ -32,11 +32,13 @@ export const authRoutes = {
   register: "/register",
 };
 
-// Set these in the environment; anything left empty is simply not shown.
+// TEMPORARY defaults: replace the email and the two social links with the real
+// ones (here, or through the NEXT_PUBLIC_* variables). The phone stays hidden until set.
 export const siteContact = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "info@smresidencebd.com",
   location: process.env.NEXT_PUBLIC_CONTACT_LOCATION || "মহাখালী, ঢাকা",
-  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
-  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/",
+  instagram:
+    process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/",
 };
