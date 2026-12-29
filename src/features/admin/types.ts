@@ -1,5 +1,28 @@
 export type Status = "AVAILABLE" | "MAINTENANCE";
 
+export type FlatType = "HOSTEL" | "ROOMS" | "WHOLE";
+
+export const flatTypeInfo: Record<
+  FlatType,
+  { title: string; hint: string; unit: string }
+> = {
+  HOSTEL: {
+    title: "হোস্টেল",
+    hint: "রুমের ভেতরে সিট, প্রতি সিটে আলাদা ভাড়া",
+    unit: "সিট ভিত্তিক",
+  },
+  ROOMS: {
+    title: "রুম ভিত্তিক",
+    hint: "ফ্ল্যাটের ভেতরে রুম, প্রতি রুমে আলাদা ভাড়া",
+    unit: "রুম ভিত্তিক",
+  },
+  WHOLE: {
+    title: "পুরো ফ্ল্যাট",
+    hint: "রুম বা সিট নেই, পুরো ফ্ল্যাট একসাথে ভাড়া",
+    unit: "পুরো ফ্ল্যাট",
+  },
+};
+
 export type Amenity = { id: number; name: string; icon: string };
 
 export type Building = {
@@ -47,6 +70,7 @@ export type TreeFlat = {
   block: string;
   floor: number;
   unit_number: string;
+  flat_type: FlatType;
   whole_rent: string | null;
   status: Status;
   occupant: Occupant;
