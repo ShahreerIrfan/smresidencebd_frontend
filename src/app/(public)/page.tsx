@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import heroBg from "../../../public/images/home/hero-bg.webp";
 import s from "@/features/home/home.module.css";
+import { PropertyTypesSection } from "@/features/home/property-types/PropertyTypesSection";
 
 export default function Home() {
   return (
@@ -42,6 +43,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <PropertyTypesSection />
     </>
   );
 }
