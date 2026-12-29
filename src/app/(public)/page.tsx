@@ -1,8 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
-import logo from "../../../public/images/logo.svg";
 import heroBg from "../../../public/images/home/hero-bg.webp";
 import s from "@/features/home/home.module.css";
+import { Header } from "@/features/header/Header";
 import { FAQSection } from "@/features/home/faq/FAQSection";
 import { HowItWorksSection } from "@/features/home/how-it-works/HowItWorksSection";
 import { WhyChooseUsSection } from "@/features/home/why-choose-us/WhyChooseUsSection";
@@ -11,16 +10,7 @@ import { PropertyTypesSection } from "@/features/home/property-types/PropertyTyp
 export default function Home() {
   return (
     <>
-      <header className={s.nav}>
-        <Link href="/" className={s.logo} aria-label="এস এম রেসিডেন্স — হোম">
-          <Image src={logo} alt="এস এম রেসিডেন্স" preload />
-        </Link>
-        <nav aria-label="প্রধান মেনু">
-          <a href="#properties">বাসা দেখুন</a>
-          <a href="#about">আমাদের কথা</a>
-          <a href="#contact">যোগাযোগ</a>
-        </nav>
-      </header>
+      <Header />
 
       <section className={s.hero}>
         <Image
