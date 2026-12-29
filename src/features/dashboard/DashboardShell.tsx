@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { dashboardNav } from "./dashboard.data";
+import { dashboardNav, extraTitles } from "./dashboard.data";
 import s from "./dashboard.module.css";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -72,7 +72,7 @@ export function DashboardShell({
   );
   const title = isHome
     ? `স্বাগতম, ${user.name || "আবাসিক"} 👋`
-    : (current?.title ?? "ড্যাশবোর্ড");
+    : (current?.title ?? extraTitles[pathname] ?? "ড্যাশবোর্ড");
   const subtitle = isHome
     ? "আপনার আবাসনের তথ্য, ভাড়া, সেবা এবং গুরুত্বপূর্ণ আপডেট এক জায়গায়।"
     : undefined;

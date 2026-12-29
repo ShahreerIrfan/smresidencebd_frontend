@@ -18,6 +18,7 @@ type AuthContextValue = {
   user: User | null;
   status: Status;
   login: (email: string, password: string) => Promise<User>;
+  register: (payload: Record<string, unknown>) => Promise<User>;
   logout: () => Promise<void>;
 };
 
@@ -63,6 +64,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user;
   }, []);
 
+  const register = useCallback(async (payload: Record<string, unknown>) => {
+    const data = await api.post<{ access: string; user: User }>(
+      "/auth/register/",
+      payload,
+    );
+    api.setAccessToken(data.access);
+    setUser(data.user);
+    setStatus("authenticated");
+    return data.user;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await api.post("/auth/logout/");
@@ -75,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, status, login, logout }),
-    [user, status, login, logout],
+    () => ({ user, status, login, register, logout }),
+    [user, status, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

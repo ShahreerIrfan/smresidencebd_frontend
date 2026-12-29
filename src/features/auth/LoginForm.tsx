@@ -21,7 +21,7 @@ function errorMessage(error: unknown): string {
   return "সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
 }
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const { login, status } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -60,6 +60,11 @@ export function LoginForm({ next }: { next: string }) {
         <p className={s.subtitle}>আপনার অ্যাকাউন্টে লগইন করুন</p>
 
         <form onSubmit={onSubmit} className={s.form} noValidate>
+          {notice === "password" && !error && (
+            <p role="status" className={s.notice}>
+              পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।
+            </p>
+          )}
           {error && (
             <p role="alert" className={s.error}>
               {error}
@@ -121,6 +126,10 @@ export function LoginForm({ next }: { next: string }) {
             )}
           </button>
         </form>
+
+        <p className={s.switch}>
+          নতুন আবাসিক? <Link href={`/register`}>অ্যাকাউন্ট খুলুন</Link>
+        </p>
 
         <Link href="/" className={s.back}>
           ← হোমে ফিরে যান

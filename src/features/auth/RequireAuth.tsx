@@ -14,7 +14,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "anonymous") {
       router.replace(
-        `${authRoutes.login}?next=${encodeURIComponent(pathname)}`,
+        `${authRoutes.login}?next=${encodeURIComponent(pathname + window.location.search)}`,
       );
     }
   }, [status, router, pathname]);

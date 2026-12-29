@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; notice?: string }>;
 }) {
-  const { next } = await searchParams;
-  return <LoginForm next={safeNext(next)} />;
+  const { next, notice } = await searchParams;
+  return <LoginForm next={safeNext(next)} notice={notice} />;
 }

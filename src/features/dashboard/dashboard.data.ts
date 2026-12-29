@@ -72,3 +72,8 @@ export const roleLabels: Record<string, string> = {
   CUSTOMER: "আবাসিক (Resident)",
   ADMIN: "অ্যাডমিন",
 };
+
+/** Pages that are reachable but not in the sidebar. */
+export const extraTitles: Record<string, string> = {
+  "/dashboard/applications": "নতুন আবেদন",
+};

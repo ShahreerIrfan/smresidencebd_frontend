@@ -9,7 +9,7 @@ export type FooterLink = {
 
 // Targets that are not built yet are left out instead of linking to a 404.
 // Add the route here when the page exists.
-const pendingTargets = new Set(["/properties", "#contact"]);
+const pendingTargets = new Set(["#contact"]);
 
 const toFooterHref = (href: string) =>
   href.startsWith("#") ? `/${href}` : href;
