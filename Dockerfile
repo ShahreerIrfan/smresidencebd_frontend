@@ -4,6 +4,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 STANDALONE_BUILD=1
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev --include=optional
 COPY . .
+ARG NEXT_PUBLIC_API_URL=https://api.smresidencebd.com/api/v1
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runner
