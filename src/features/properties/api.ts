@@ -1,36 +1,69 @@
 import { API_BASE_URL } from "@/lib/api";
 
-export type PublicRoom = {
+export type OfferKind = "seat" | "room" | "flat";
+
+export type PublicOffer = {
+  kind: OfferKind;
   id: number;
   building: string;
   area: string;
   block: string;
   floor: number;
-  room_number: string;
-  room_type: "SEAT" | "ROOM" | "FULL_FLAT";
-  capacity: number;
-  available_seats: number;
-  monthly_rent: string;
-  description: string;
+  flat_number: string;
+  room_number: string | null;
+  seat_number: string | null;
+  rent: string;
   cover_image: string | null;
 };
 
-export type PublicRoomDetail = PublicRoom & {
-  images: { id: number; image: string; caption: string; is_cover: boolean }[];
+export type PublicOfferDetail = PublicOffer & {
+  address: string;
+  landmark: string;
+  map_lat: string | null;
+  map_lng: string | null;
+  size_sqft: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  attached_bath: boolean | null;
+  ac: boolean | null;
+  balcony: boolean | null;
+  furnishing: "NONE" | "SEMI" | "FULL";
+  description: string;
+  amenities: string[];
+  images: string[];
 };
 
-export const roomTypeOptions = [
+export const kindOptions = [
   { value: "", label: "সব" },
-  { value: "SEAT", label: "সিট" },
-  { value: "ROOM", label: "রুম" },
-  { value: "FULL_FLAT", label: "ফুল ফ্ল্যাট" },
+  { value: "seat", label: "সিট" },
+  { value: "room", label: "রুম" },
+  { value: "flat", label: "ফুল ফ্ল্যাট" },
 ] as const;
 
-export const roomTypeName: Record<string, string> = {
-  SEAT: "সিট",
-  ROOM: "রুম",
-  FULL_FLAT: "ফুল ফ্ল্যাট",
+export const kindName: Record<string, string> = {
+  seat: "সিট",
+  room: "রুম",
+  flat: "ফুল ফ্ল্যাট",
 };
+
+export const furnishingName: Record<string, string> = {
+  NONE: "আসবাব ছাড়া",
+  SEMI: "আংশিক আসবাবসহ",
+  FULL: "সম্পূর্ণ আসবাবসহ",
+};
+
+/** "Building · ব্লক বি · ফ্ল্যাট ২ · রুম ২০৮ · সিট ১" */
+export function offerTitle(o: PublicOffer): string {
+  return [
+    o.building,
+    o.block ? `ব্লক ${o.block}` : null,
+    `ফ্ল্যাট ${o.flat_number}`,
+    o.room_number ? `রুম ${o.room_number}` : null,
+    o.seat_number ? `সিট ${o.seat_number}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 async function getJson<T>(path: string): Promise<T | null> {
   try {
@@ -44,12 +77,14 @@ async function getJson<T>(path: string): Promise<T | null> {
   }
 }
 
-/** `null` means the API could not be reached (not the same as "no rooms"). */
-export function fetchRooms(roomType?: string) {
-  const query = roomType ? `?room_type=${encodeURIComponent(roomType)}` : "";
-  return getJson<PublicRoom[]>(`/properties/${query}`);
+/** `null` means the API could not be reached (not the same as "nothing free"). */
+export function fetchOffers(kind?: string) {
+  const query = kind ? `?kind=${encodeURIComponent(kind)}` : "";
+  return getJson<PublicOffer[]>(`/properties/${query}`);
 }
 
-export function fetchRoom(id: string) {
-  return getJson<PublicRoomDetail>(`/properties/${encodeURIComponent(id)}/`);
+export function fetchOffer(kind: string, id: string) {
+  return getJson<PublicOfferDetail>(
+    `/properties/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/`,
+  );
 }

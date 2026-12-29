@@ -11,18 +11,32 @@ import s from "./pages.module.css";
 import { Field, Loading, LoadError, MoreButton, Pill } from "./Ui";
 import { usePaged } from "./usePaged";
 
-type RoomInfo = {
+type Offer = {
+  kind: "seat" | "room" | "flat";
   id: number;
   building: string;
   block: string;
-  room_number: string;
-  room_type: string;
-  monthly_rent: string;
+  flat_number: string;
+  room_number: string | null;
+  seat_number: string | null;
+  rent: string;
 };
 
-export function ApplicationsPage({ roomId }: { roomId?: number }) {
+const FIELD = { seat: "seat", room: "room", flat: "flat" } as const;
+const KIND = { seat: "SEAT", room: "ROOM", flat: "FULL_FLAT" } as const;
+
+/** "seat:12" -> {kind, id}; anything else -> null. */
+function parseTarget(
+  value?: string,
+): { kind: Offer["kind"]; id: number } | null {
+  const m = /^(seat|room|flat):(\d+)$/.exec(value ?? "");
+  return m ? { kind: m[1] as Offer["kind"], id: Number(m[2]) } : null;
+}
+
+export function ApplicationsPage({ target }: { target?: string }) {
+  const wanted = parseTarget(target);
   const list = usePaged<Application>("/me/applications/");
-  const [room, setRoom] = useState<RoomInfo | null>(null);
+  const [offer, setOffer] = useState<Offer | null>(null);
   const [roomType, setRoomType] = useState("ROOM");
   const [moveIn, setMoveIn] = useState("");
   const [message, setMessage] = useState("");
@@ -31,22 +45,24 @@ export function ApplicationsPage({ roomId }: { roomId?: number }) {
   const [general, setGeneral] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  // Coming from a listing page: pre-fill the chosen room.
+  // Coming from a listing page: pre-fill the chosen seat, room or flat.
+  const wantedKind = wanted?.kind;
+  const wantedId = wanted?.id;
   useEffect(() => {
-    if (!roomId) return;
+    if (!wantedKind || !wantedId) return;
     let cancelled = false;
-    fetch(apiUrl(`/properties/${roomId}/`))
+    fetch(apiUrl(`/properties/${wantedKind}/${wantedId}/`))
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: RoomInfo | null) => {
+      .then((data: Offer | null) => {
         if (cancelled || !data) return;
-        setRoom(data);
-        setRoomType(data.room_type);
+        setOffer(data);
+        setRoomType(KIND[data.kind]);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [roomId]);
+  }, [wantedKind, wantedId]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -57,7 +73,7 @@ export function ApplicationsPage({ roomId }: { roomId?: number }) {
     try {
       const created = await api.post<Application>("/me/applications/", {
         room_type: roomType,
-        room: room?.id ?? null,
+        ...(offer ? { [FIELD[offer.kind]]: offer.id } : {}),
         desired_move_in: moveIn || null,
         message: message.trim(),
       });
@@ -91,11 +107,14 @@ export function ApplicationsPage({ roomId }: { roomId?: number }) {
               {errors.non_field_errors ?? general}
             </p>
           )}
-          {room && (
+          {offer && (
             <p className={s.note}>
-              নির্বাচিত: <strong>{room.building}</strong>
-              {room.block ? `, ব্লক ${room.block}` : ""}, রুম {room.room_number} —{" "}
-              {formatMoney(room.monthly_rent)}/মাস
+              নির্বাচিত: <strong>{offer.building}</strong>
+              {offer.block ? `, ব্লক ${offer.block}` : ""}, ফ্ল্যাট{" "}
+              {offer.flat_number}
+              {offer.room_number ? `, রুম ${offer.room_number}` : ""}
+              {offer.seat_number ? `, সিট ${offer.seat_number}` : ""} —{" "}
+              {formatMoney(offer.rent)}/মাস
             </p>
           )}
           <div className={s.grid2}>
@@ -103,7 +122,7 @@ export function ApplicationsPage({ roomId }: { roomId?: number }) {
               <select
                 value={roomType}
                 onChange={(e) => setRoomType(e.target.value)}
-                disabled={Boolean(room)}
+                disabled={Boolean(offer)}
               >
                 {Object.entries(roomTypes).map(([v, l]) => (
                   <option key={v} value={v}>

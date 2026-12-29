@@ -10,12 +10,14 @@ export type DashboardNotice = {
 
 export type DashboardTenancy = {
   id: number;
+  kind: "seat" | "room" | "flat";
+  label: string;
   building: string;
   block: string;
   floor: number;
-  room_number: string;
-  room_type: "SEAT" | "ROOM" | "FULL_FLAT";
-  capacity: number;
+  flat_number: string;
+  room_number: string | null;
+  seat_number: string | null;
   shared_with: number;
   monthly_rent: string;
   security_deposit: string;
@@ -47,7 +49,5 @@ export type DashboardData = {
 };
 
 export function roomLabel(t: DashboardTenancy | null): string | null {
-  if (!t) return null;
-  const block = t.block ? `ব্লক ${t.block} – ` : "";
-  return `${block}রুম ${t.room_number}`;
+  return t ? t.label : null;
 }

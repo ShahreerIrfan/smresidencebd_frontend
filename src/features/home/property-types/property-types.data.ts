@@ -7,10 +7,14 @@ import type {
   PropertyTypeSlug,
 } from "./property-types.types";
 
-// The listing page and the backend category values do not exist yet.
-// When they do, change only this function and the slugs.
+const listingKind: Record<PropertyTypeSlug, string> = {
+  seat: "seat",
+  "single-room": "room",
+  "full-flat": "flat",
+};
+
 export function propertyListingHref(type: PropertyTypeSlug) {
-  return `/properties?type=${type}`;
+  return `/properties?kind=${listingKind[type]}`;
 }
 
 export const propertyTypesHeading = {

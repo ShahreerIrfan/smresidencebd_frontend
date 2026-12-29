@@ -19,7 +19,7 @@ export const rentStatusTone: Record<DashboardRent["status"], RentTone> = {
 };
 
 export const roomTypeLabel: Record<string, string> = {
-  SEAT: "সিট",
-  ROOM: "রুম",
-  FULL_FLAT: "ফুল ফ্ল্যাট",
+  seat: "সিট",
+  room: "রুম",
+  flat: "ফুল ফ্ল্যাট",
 };

@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/auth/api-client";
 import { formatDate, formatMoney, toBn } from "@/lib/format";
 import type { DashboardTenancy } from "../types";
 import { roomLabel } from "../types";
-import { roomTypes } from "./labels";
+import { kindNames } from "./labels";
 import s from "./pages.module.css";
 import { Loading, LoadError } from "./Ui";
 
@@ -63,18 +63,30 @@ export function ResidencePage() {
           </div>
           <div>
             <dt>আবাসনের ধরন</dt>
-            <dd>{roomTypes[tenancy.room_type] ?? tenancy.room_type}</dd>
+            <dd>{kindNames[tenancy.kind] ?? tenancy.kind}</dd>
           </div>
           <div>
             <dt>তলা</dt>
             <dd>{toBn(tenancy.floor)}</dd>
           </div>
           <div>
-            <dt>শেয়ার</dt>
-            <dd>
-              {toBn(tenancy.shared_with)} জন (সর্বোচ্চ {toBn(tenancy.capacity)})
-            </dd>
+            <dt>ফ্ল্যাট</dt>
+            <dd>{tenancy.flat_number}</dd>
           </div>
+          {tenancy.room_number && (
+            <div>
+              <dt>রুম</dt>
+              <dd>{tenancy.room_number}</dd>
+            </div>
+          )}
+          {tenancy.seat_number && (
+            <div>
+              <dt>সিট</dt>
+              <dd>
+                {tenancy.seat_number} (রুমে মোট {toBn(tenancy.shared_with)} জন)
+              </dd>
+            </div>
+          )}
           <div>
             <dt>মাসিক ভাড়া</dt>
             <dd>{formatMoney(tenancy.monthly_rent)}</dd>

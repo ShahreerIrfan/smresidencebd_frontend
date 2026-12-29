@@ -41,7 +41,9 @@ export type Application = {
   id: number;
   room_type: string;
   building: number | null;
+  flat: number | null;
   room: number | null;
+  seat: number | null;
   desired_move_in: string | null;
   message: string;
   status: string;

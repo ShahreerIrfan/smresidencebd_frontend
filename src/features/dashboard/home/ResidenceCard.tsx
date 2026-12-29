@@ -37,7 +37,7 @@ export function ResidenceCard({
           <dl className={s.facts}>
             <div>
               <dt>আবাসনের ধরন</dt>
-              <dd>{roomTypeLabel[tenancy.room_type] ?? tenancy.room_type}</dd>
+              <dd>{roomTypeLabel[tenancy.kind] ?? tenancy.kind}</dd>
             </div>
             {tenancy.block && (
               <div>
@@ -46,13 +46,27 @@ export function ResidenceCard({
               </div>
             )}
             <div>
-              <dt>রুম নম্বর</dt>
-              <dd>{tenancy.room_number}</dd>
+              <dt>ফ্ল্যাট</dt>
+              <dd>{tenancy.flat_number}</dd>
             </div>
-            <div>
-              <dt>শেয়ার</dt>
-              <dd>{toBn(tenancy.shared_with)} জন</dd>
-            </div>
+            {tenancy.room_number && (
+              <div>
+                <dt>রুম নম্বর</dt>
+                <dd>{tenancy.room_number}</dd>
+              </div>
+            )}
+            {tenancy.seat_number && (
+              <div>
+                <dt>সিট নম্বর</dt>
+                <dd>{tenancy.seat_number}</dd>
+              </div>
+            )}
+            {tenancy.kind === "seat" && (
+              <div>
+                <dt>রুমে মোট</dt>
+                <dd>{toBn(tenancy.shared_with)} জন</dd>
+              </div>
+            )}
           </dl>
           <Link href="/dashboard/residence" className={s.outlineLink}>
             বিস্তারিত দেখুন <ArrowRight size={16} aria-hidden="true" />

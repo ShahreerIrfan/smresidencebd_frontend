@@ -56,8 +56,8 @@ export function BuildingsPage() {
         </h2>
         {buildings.data.length === 0 ? (
           <p className={p.empty}>
-            এখনো কোনো বিল্ডিং নেই। উপরে &quot;বিল্ডিং যোগ করুন&quot; চাপুন, তারপর ফ্ল্যাট, রুম ও
-            সিট বানান।
+            এখনো কোনো বিল্ডিং নেই। উপরে &quot;বিল্ডিং যোগ করুন&quot; চাপুন, তারপর
+            ফ্ল্যাট, রুম ও সিট বানান।
           </p>
         ) : (
           <table className={p.table}>

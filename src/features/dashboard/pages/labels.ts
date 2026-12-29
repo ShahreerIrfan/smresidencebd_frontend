@@ -96,3 +96,10 @@ export function joinAddress(...parts: string[]) {
     .join(", ");
   return text || "—";
 }
+
+/** Tenancy `kind` values from the API. */
+export const kindNames: Record<string, string> = {
+  seat: "সিট",
+  room: "রুম",
+  flat: "ফুল ফ্ল্যাট",
+};
