@@ -18,7 +18,9 @@ export function usePaged<T>(path: string) {
       setLoading(true);
       setError(false);
       try {
-        const data = await api.get<Page<T>>(`${path}?page=${n}`);
+        const data = await api.get<Page<T>>(
+          `${path}${path.includes("?") ? "&" : "?"}page=${n}`,
+        );
         setItems((prev) =>
           n === 1 ? data.results : [...prev, ...data.results],
         );

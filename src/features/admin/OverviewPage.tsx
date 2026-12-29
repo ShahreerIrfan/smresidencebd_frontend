@@ -90,10 +90,9 @@ export function OverviewPage() {
             </div>
           ))
         )}
-        <p className={p.muted} style={{ marginTop: 12 }}>
-          আবেদন গ্রহণ বা বাতিল আপাতত Django admin থেকে করতে হবে; পরবর্তী ধাপে
-          এখানে আসবে।
-        </p>
+        <Link href="/admin/applications" className={p.ghost}>
+          সব আবেদন দেখুন
+        </Link>
       </section>
 
       <Link href="/admin/buildings" className={p.button}>
