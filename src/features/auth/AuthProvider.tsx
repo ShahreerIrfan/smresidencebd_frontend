@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const token = await api.restoreSession();
+      const token = api.getAccessToken() ?? (await api.restoreSession());
       if (!token) {
         if (!cancelled) setStatus("anonymous");
         return;
