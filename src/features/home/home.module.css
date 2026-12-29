@@ -1,3 +1,8 @@
+.nav,
+.hero {
+  --edge: max(var(--gutter), calc((100% - 1440px) / 2));
+}
+
 .nav {
   position: sticky;
   top: 0;
@@ -6,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   height: 72px;
-  padding: 0 var(--gutter);
+  padding: 0 var(--edge);
   background: var(--deep-green);
   border-bottom: 1px solid rgba(250, 248, 242, 0.08);
 }
@@ -67,8 +72,8 @@
 .heroText {
   position: relative;
   z-index: 2;
-  padding: 0 var(--gutter);
-  max-width: 720px;
+  padding: 0 0 0 var(--edge);
+  max-width: calc(var(--edge) + 720px);
 }
 
 .heroText h1 {
@@ -158,6 +163,7 @@
 
   .heroText {
     max-width: none;
+    padding-right: var(--gutter);
   }
 
   .heroText > p {
