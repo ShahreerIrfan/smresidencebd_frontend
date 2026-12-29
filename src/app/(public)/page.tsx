@@ -3,6 +3,7 @@ import Link from "next/link";
 import logo from "../../../public/images/logo.svg";
 import heroBg from "../../../public/images/home/hero-bg.webp";
 import s from "@/features/home/home.module.css";
+import { FAQSection } from "@/features/home/faq/FAQSection";
 import { HowItWorksSection } from "@/features/home/how-it-works/HowItWorksSection";
 import { WhyChooseUsSection } from "@/features/home/why-choose-us/WhyChooseUsSection";
 import { PropertyTypesSection } from "@/features/home/property-types/PropertyTypesSection";
@@ -50,6 +51,7 @@ export default function Home() {
       <PropertyTypesSection />
       <WhyChooseUsSection />
       <HowItWorksSection />
+      <FAQSection />
     </>
   );
 }
