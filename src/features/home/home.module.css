@@ -12,8 +12,8 @@
   justify-content: space-between;
   height: 72px;
   padding: 0 var(--edge);
-  background: var(--deep-green);
-  border-bottom: 1px solid rgba(250, 248, 242, 0.08);
+  background: var(--warm-white);
+  border-bottom: 1px solid #dedcd2;
 }
 
 .logo {
@@ -34,14 +34,14 @@
 
 .nav nav a {
   white-space: nowrap;
-  color: rgba(250, 248, 242, 0.75);
+  color: #103429;
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
   transition: color 0.2s;
 }
 
 .nav nav a:hover {
-  color: var(--gold);
+  color: #b58b35;
 }
 
 .hero {
