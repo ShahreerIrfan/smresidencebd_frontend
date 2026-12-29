@@ -16,8 +16,8 @@ test("the Bengali homepage and residence image are available in production", asy
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /<html lang="bn"/);
-    assert.match(html, /<h1[^>]*>ওয়েবসাইট <em>নির্মাণাধীন<\/em><\/h1>/);
-    const asset = await fetch(new URL("/images/residence.webp", origin));
+    assert.match(html, /<h1[^>]*>বাসা ভাড়া দেওয়া হবে<\/h1>/);
+    const asset = await fetch(new URL("/images/home/building.webp", origin));
     assert.equal(asset.status, 200);
     assert.equal(asset.headers.get("content-type"), "image/webp");
   } finally {

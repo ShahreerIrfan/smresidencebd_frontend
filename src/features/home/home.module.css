@@ -1,0 +1,423 @@
+.hero {
+  background: var(--marigold);
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 22px var(--gutter) 0;
+}
+
+.name {
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.bar nav {
+  display: flex;
+  gap: clamp(18px, 3vw, 40px);
+  font-weight: 550;
+}
+
+.bar nav a,
+.foot a {
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.2s;
+}
+
+.bar nav a:hover,
+.foot a:hover {
+  text-decoration-color: currentColor;
+}
+
+.heroBody {
+  position: relative;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 30% 1fr;
+}
+
+.heroBody h1 {
+  grid-column: 1 / -1;
+  font-size: 13.6vw;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin-top: 0.1em;
+}
+
+.pitch {
+  align-self: end;
+  padding-bottom: clamp(40px, 6vw, 90px);
+  position: relative;
+  z-index: 1;
+}
+
+.pitch p {
+  font-size: clamp(19px, 1.6vw, 24px);
+  font-weight: 500;
+  line-height: 1.5;
+  max-width: 21em;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 13px 26px 11px;
+  background: var(--bottle);
+  color: var(--white);
+  font-size: 20px;
+  font-weight: 650;
+  border-radius: 5px;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: var(--brick);
+}
+
+.building {
+  width: 66vw;
+  max-width: none;
+  height: auto;
+  margin: -3.4vw 0 -3vw;
+  justify-self: end;
+  margin-right: calc(var(--gutter) * -0.6);
+}
+
+.types h2,
+.listings h2,
+.apply h2 {
+  font-size: clamp(42px, 6vw, 92px);
+  font-weight: 750;
+  font-stretch: 82%;
+  line-height: 1.15;
+}
+
+/* Columns grow with the space being rented: seat, room, flat. */
+.types {
+  padding: clamp(72px, 9vw, 140px) var(--gutter);
+}
+
+.typeRow {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 2.3fr;
+  gap: clamp(14px, 1.6vw, 26px);
+  margin-top: clamp(28px, 4vw, 56px);
+}
+
+.typePhoto {
+  position: relative;
+  height: clamp(300px, 33vw, 520px);
+}
+
+.typePhoto img,
+.photo img {
+  object-fit: cover;
+}
+
+.typeRow h3 {
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 20px;
+}
+
+.typeRow p {
+  max-width: 24em;
+  margin-top: 4px;
+}
+
+.listings {
+  background: var(--bottle);
+  color: var(--white);
+  padding: clamp(64px, 8vw, 120px) var(--gutter) clamp(72px, 9vw, 140px);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  column-gap: clamp(28px, 6vw, 100px);
+  row-gap: 64px;
+  margin-top: clamp(28px, 4vw, 56px);
+}
+
+.listing:first-child {
+  grid-row: span 2;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.listing:first-child .photo {
+  aspect-ratio: 1 / 1.12;
+}
+
+.sign {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 20px;
+  margin: -34px 22px 0;
+  padding: 12px 20px 10px;
+  background: var(--marigold);
+  color: var(--bottle);
+  border-radius: 5px;
+}
+
+.tolet {
+  font-family: Galada, cursive;
+  font-size: 33px;
+  line-height: 1.3;
+  color: var(--brick);
+}
+
+.sign h3 {
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.sign div p {
+  line-height: 1.35;
+}
+
+.rent {
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1.1;
+  text-align: right;
+}
+
+.rent small {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.note {
+  margin: 16px 22px 0;
+  max-width: 30em;
+}
+
+.apply {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(40px, 7vw, 120px);
+  padding: clamp(72px, 9vw, 140px) var(--gutter);
+}
+
+.apply ol {
+  margin-top: 36px;
+  counter-reset: step;
+}
+
+.apply li {
+  counter-increment: step;
+}
+
+.apply ol li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  padding: 18px 0 14px;
+  border-top: 2px solid var(--bottle);
+}
+
+.apply ol li::before {
+  content: counter(step, bengali);
+  grid-row: span 2;
+  font-size: 46px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--brick);
+}
+
+.apply h3 {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.formWrap {
+  align-self: end;
+}
+
+.form {
+  background: #dcebe3;
+  padding: 30px 32px 28px;
+}
+
+.form b {
+  display: block;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.form dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: baseline;
+  margin: 14px 0 22px;
+}
+
+.form dd {
+  font-family: Galada, cursive;
+  font-size: 27px;
+  line-height: 1.7;
+  padding-left: 10px;
+  color: #1d3f9c;
+  border-bottom: 2px dotted var(--bottle);
+}
+
+.form p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+
+.form span::before {
+  content: "";
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  margin-right: 9px;
+  vertical-align: -3px;
+  border: 2px solid var(--bottle);
+}
+
+.form span[data-on]::before {
+  background:
+    linear-gradient(45deg, transparent 44%, #1d3f9c 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #1d3f9c 44% 56%, transparent 56%);
+}
+
+.papers {
+  margin-top: 32px;
+}
+
+.papers ul {
+  margin-top: 6px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.papers li {
+  margin-top: 4px;
+}
+
+/* The band of holes is the brick jali from the building's stairwell. */
+.footer {
+  background: var(--brick);
+  color: var(--white);
+  padding-bottom: 26px;
+}
+
+.footer::before {
+  content: "";
+  display: block;
+  height: 108px;
+  background: conic-gradient(
+      from 90deg at 14px 12px,
+      transparent 75%,
+      #5e1f0c 0
+    )
+    0 12px / 32px 24px;
+}
+
+.big {
+  padding: 0.3em var(--gutter) 0;
+  font-size: 16.6vw;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--marigold);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 32px;
+  padding: 20px var(--gutter) 0;
+}
+
+@media (max-width: 800px) {
+  .heroBody {
+    display: block;
+  }
+
+  .heroBody h1 {
+    font-size: 23vw;
+    line-height: 1.12;
+    white-space: normal;
+    margin-top: 0.25em;
+  }
+
+  .pitch {
+    padding: 14px 0 0;
+  }
+
+  .building {
+    width: 125vw;
+    margin: 8px 0 -4vw -18vw;
+  }
+
+  .typeRow,
+  .board,
+  .apply {
+    grid-template-columns: 1fr;
+  }
+
+  .typeRow {
+    gap: 44px;
+  }
+
+  .typePhoto {
+    height: 62vw;
+  }
+
+  .typeRow article:first-child .typePhoto {
+    width: 52%;
+  }
+
+  .typeRow article:nth-child(2) .typePhoto {
+    width: 76%;
+  }
+
+  .listing:first-child .photo {
+    aspect-ratio: 1;
+  }
+
+  .sign {
+    margin: -28px 10px 0;
+    padding: 10px 14px 8px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .tolet {
+    grid-column: 1 / -1;
+    font-size: 27px;
+    line-height: 1.1;
+  }
+
+  .note {
+    margin-inline: 10px;
+  }
+
+  .form {
+    padding: 24px 20px;
+  }
+}

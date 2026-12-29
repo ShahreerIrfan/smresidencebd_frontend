@@ -12,8 +12,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans-bengali": "^6.0.0",
-    "@fontsource-variable/noto-serif-bengali": "^6.0.0",
+    "@fontsource-variable/anek-bangla": "^6.0.0",
+    "@fontsource/galada": "^6.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
