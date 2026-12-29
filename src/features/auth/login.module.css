@@ -276,3 +276,158 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- register steps ---------- */
+.scrollTarget {
+  scroll-margin-top: 16px;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  color: #8a968f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stepNum {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #cfd6d1;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.stepNow {
+  color: var(--deep-green);
+}
+
+.stepNow .stepNum {
+  border-color: var(--gold);
+  background: var(--deep-green);
+  color: #fff;
+}
+
+.stepDone .stepNum {
+  border-color: var(--deep-green);
+  color: var(--deep-green);
+}
+
+.stepLabel {
+  text-align: center;
+  line-height: 1.3;
+}
+
+.sectionFirst {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rentalSet {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 10px;
+  color: var(--deep-green);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rentalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rentalCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1.5px solid #cfd6d1;
+  border-radius: 12px;
+  color: #5b6b62;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.rentalCard strong {
+  color: var(--deep-green);
+  font-size: 17px;
+}
+
+.rentalCard input {
+  position: absolute;
+  opacity: 0;
+}
+
+.rentalCard:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(200, 165, 90, 0.5);
+}
+
+.rentalOn {
+  border-color: var(--gold);
+  background: #fbf6e8;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.actions .submit {
+  flex: 1;
+}
+
+.secondary {
+  height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid var(--deep-green);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--deep-green);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check a {
+  color: var(--green-mid);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .rentalGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepLabel {
+    font-size: 13px;
+  }
+}

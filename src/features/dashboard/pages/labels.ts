@@ -80,3 +80,19 @@ export const documentTypes: Record<string, string> = {
   PASSPORT: "পাসপোর্ট",
   BIRTH_REG: "জন্মনিবন্ধন",
 };
+
+export const occupationTypes: Record<string, string> = {
+  STUDENT: "শিক্ষার্থী",
+  JOB: "চাকরিজীবী",
+  BUSINESS: "ব্যবসায়ী",
+  OTHER: "অন্যান্য",
+};
+
+/** "house, upazila, district" with empty parts dropped. */
+export function joinAddress(...parts: string[]) {
+  const text = parts
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .join(", ");
+  return text || "—";
+}

@@ -5,7 +5,12 @@ import { fieldErrors, generalError } from "@/lib/api-errors";
 import { api } from "@/lib/auth/client";
 import { useDashboard } from "../DashboardProvider";
 import type { Profile } from "./api-types";
-import { documentTypes, roomTypes } from "./labels";
+import {
+  documentTypes,
+  joinAddress,
+  occupationTypes,
+  roomTypes,
+} from "./labels";
 import s from "./pages.module.css";
 import { Field, Loading, LoadError } from "./Ui";
 
@@ -147,15 +152,30 @@ export function ProfilePage() {
             </div>
             <div>
               <dt>স্থায়ী ঠিকানা</dt>
-              <dd>{cp.permanent_address}</dd>
+              <dd>
+                {joinAddress(
+                  cp.permanent_address,
+                  cp.permanent_upazila,
+                  cp.permanent_district,
+                )}
+              </dd>
             </div>
             <div>
               <dt>বর্তমান ঠিকানা</dt>
-              <dd>{cp.current_address || "—"}</dd>
+              <dd>
+                {joinAddress(
+                  cp.current_address,
+                  cp.current_upazila,
+                  cp.current_district,
+                )}
+              </dd>
             </div>
             <div>
               <dt>পেশা</dt>
-              <dd>{cp.occupation || "—"}</dd>
+              <dd>
+                {occupationTypes[cp.occupation_type] ?? cp.occupation_type}
+                {cp.institution ? ` — ${cp.institution}` : ""}
+              </dd>
             </div>
             <div>
               <dt>জরুরি যোগাযোগ</dt>

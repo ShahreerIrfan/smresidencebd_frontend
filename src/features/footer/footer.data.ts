@@ -33,14 +33,14 @@ export const quickLinks = fromNav([
   "আমাদের কথা",
 ]);
 
-// Terms, privacy and help-centre pages do not exist yet; set `href` once they do.
+// The help-centre page does not exist yet; set `href` once they do.
 const plannedSupport: {
   label: string;
   href: string | null;
   icon: LucideIcon;
 }[] = [
-  { label: "নিয়ম ও শর্তাবলি", href: null, icon: FileText },
-  { label: "গোপনীয়তা নীতি", href: null, icon: FileText },
+  { label: "নিয়ম ও শর্তাবলি", href: "/terms", icon: FileText },
+  { label: "গোপনীয়তা নীতি", href: "/privacy", icon: FileText },
   { label: "সহায়তা কেন্দ্র", href: null, icon: Headset },
 ];
 
