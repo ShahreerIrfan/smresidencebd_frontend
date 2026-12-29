@@ -17,9 +17,13 @@
 }
 
 .logo {
-  font-size: 22px;
-  font-weight: 720;
-  color: var(--warm-white);
+  display: block;
+}
+
+.logo img {
+  display: block;
+  height: 44px;
+  width: auto;
 }
 
 .nav nav {
@@ -29,6 +33,7 @@
 }
 
 .nav nav a {
+  white-space: nowrap;
   color: rgba(250, 248, 242, 0.75);
   font-size: 15px;
   font-weight: 550;
@@ -171,6 +176,12 @@
   }
 }
 
+@media (max-width: 640px) {
+  .logo img {
+    height: 32px;
+  }
+}
+
 @media (max-width: 480px) {
   .nav {
     height: 60px;
@@ -188,8 +199,8 @@
     font-size: 13px;
   }
 
-  .logo {
-    font-size: 18px;
+  .logo img {
+    height: 28px;
   }
 
   .hero {

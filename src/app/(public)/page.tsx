@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import logo from "../../../public/images/logo.svg";
 import heroBg from "../../../public/images/home/hero-bg.webp";
 import s from "@/features/home/home.module.css";
 import { HowItWorksSection } from "@/features/home/how-it-works/HowItWorksSection";
@@ -10,8 +11,8 @@ export default function Home() {
   return (
     <>
       <header className={s.nav}>
-        <Link href="/" className={s.logo}>
-          এস এম রেসিডেন্স
+        <Link href="/" className={s.logo} aria-label="এস এম রেসিডেন্স — হোম">
+          <Image src={logo} alt="এস এম রেসিডেন্স" preload />
         </Link>
         <nav aria-label="প্রধান মেনু">
           <a href="#properties">বাসা দেখুন</a>
