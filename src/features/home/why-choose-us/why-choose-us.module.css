@@ -5,7 +5,11 @@
   --wc-muted: #505955;
   --wc-icon-bg: #eaf0df;
   --wc-divider: #dedcd2;
-  background: var(--wc-bg);
+  background:
+    linear-gradient(rgba(250, 247, 242, 0.3), rgba(250, 247, 242, 0.3)),
+    url("/images/why-choose-us/why-choose-us-bg.webp") center top / cover
+      no-repeat,
+    var(--wc-bg);
   color: var(--wc-green);
   padding: 80px var(--gutter);
 }
@@ -128,6 +132,11 @@
 @media (max-width: 900px) {
   .section {
     padding: 56px var(--gutter);
+    background:
+      linear-gradient(rgba(250, 247, 242, 0.62), rgba(250, 247, 242, 0.62)),
+      url("/images/why-choose-us/why-choose-us-bg.webp") 70% top / cover
+        no-repeat,
+      var(--wc-bg);
   }
 
   .inner {
