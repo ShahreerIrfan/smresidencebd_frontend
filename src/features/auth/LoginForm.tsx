@@ -9,6 +9,7 @@ import logo from "../../../public/images/logo.svg";
 import { ApiError } from "@/lib/auth/api-client";
 import { useAuth } from "./AuthProvider";
 import s from "./login.module.css";
+import { safeNext } from "./safe-next";
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -21,8 +22,14 @@ function errorMessage(error: unknown): string {
   return "সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
 }
 
-export function LoginForm({ next, notice }: { next: string; notice?: string }) {
-  const { login, status } = useAuth();
+export function LoginForm({
+  next,
+  notice,
+}: {
+  next?: string;
+  notice?: string;
+}) {
+  const { login, status, user } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,8 +39,9 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
 
   // Already signed in (session restored from the cookie): skip the form.
   useEffect(() => {
-    if (status === "authenticated") router.replace(next);
-  }, [status, next, router]);
+    if (status === "authenticated" && user)
+      router.replace(safeNext(next, user.role));
+  }, [status, user, next, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,8 +49,8 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
-      router.replace(next);
+      const signedIn = await login(email.trim(), password);
+      router.replace(safeNext(next, signedIn.role));
     } catch (err) {
       setError(errorMessage(err));
       setSubmitting(false);

@@ -7,6 +7,7 @@ type Props = {
   subtitle?: string;
   room: string | null;
   hasUnread: boolean;
+  residentActions?: boolean;
   onOpenMenu: () => void;
   menuOpen: boolean;
 };
@@ -16,6 +17,7 @@ export function TopBar({
   subtitle,
   room,
   hasUnread,
+  residentActions = true,
   onOpenMenu,
   menuOpen,
 }: Props) {
@@ -37,30 +39,32 @@ export function TopBar({
         {subtitle && <p>{subtitle}</p>}
       </div>
 
-      <div className={s.actions}>
-        <Link
-          href="/dashboard/notices"
-          className={s.iconButton}
-          aria-label={hasUnread ? "নতুন নোটিশ আছে" : "নোটিশ"}
-        >
-          <Bell size={22} strokeWidth={1.7} aria-hidden="true" />
-          {hasUnread && <span className={s.dot} aria-hidden="true" />}
-        </Link>
-        <Link
-          href="/#faq"
-          className={s.iconButton}
-          aria-label="সাহায্য ও সাধারণ জিজ্ঞাসা"
-        >
-          <CircleHelp size={22} strokeWidth={1.7} aria-hidden="true" />
-        </Link>
-        {room && (
-          <Link href="/dashboard/residence" className={s.roomChip}>
-            <Building2 size={22} strokeWidth={1.6} aria-hidden="true" />
-            <span>{room}</span>
-            <ChevronDown size={18} aria-hidden="true" />
+      {residentActions && (
+        <div className={s.actions}>
+          <Link
+            href="/dashboard/notices"
+            className={s.iconButton}
+            aria-label={hasUnread ? "নতুন নোটিশ আছে" : "নোটিশ"}
+          >
+            <Bell size={22} strokeWidth={1.7} aria-hidden="true" />
+            {hasUnread && <span className={s.dot} aria-hidden="true" />}
           </Link>
-        )}
-      </div>
+          <Link
+            href="/#faq"
+            className={s.iconButton}
+            aria-label="সাহায্য ও সাধারণ জিজ্ঞাসা"
+          >
+            <CircleHelp size={22} strokeWidth={1.7} aria-hidden="true" />
+          </Link>
+          {room && (
+            <Link href="/dashboard/residence" className={s.roomChip}>
+              <Building2 size={22} strokeWidth={1.6} aria-hidden="true" />
+              <span>{room}</span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
     </header>
   );
 }

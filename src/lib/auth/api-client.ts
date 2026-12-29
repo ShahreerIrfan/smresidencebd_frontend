@@ -115,6 +115,7 @@ export function createApiClient(options: ApiClientOptions) {
       request<T>(path, { method: "POST", body: json(body) }),
     patch: <T>(path: string, body?: unknown) =>
       request<T>(path, { method: "PATCH", body: json(body) }),
+    delete: <T = null>(path: string) => request<T>(path, { method: "DELETE" }),
 
     setAccessToken(token: string | null) {
       accessToken = token;

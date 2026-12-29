@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "../../../public/images/footer/footer-logo.svg";
 import { toBn } from "@/lib/format";
-import { dashboardNav, roleLabels } from "./dashboard.data";
+import { roleLabels, type DashboardNavItem } from "./dashboard.data";
 import s from "./dashboard.module.css";
 
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
   role: string;
   avatar: string | null;
   unreadNotices: number;
+  nav: DashboardNavItem[];
   onNavigate: () => void;
   onLogout: () => void;
   loggingOut: boolean;
@@ -29,6 +30,7 @@ export function Sidebar({
   role,
   avatar,
   unreadNotices,
+  nav,
   onNavigate,
   onLogout,
   loggingOut,
@@ -54,14 +56,14 @@ export function Sidebar({
           </span>
         )}
         <div className={s.userText}>
-          <strong>{name || "আবাসিক"}</strong>
+          <strong>{name || (role === "ADMIN" ? "অ্যাডমিন" : "আবাসিক")}</strong>
           <span className={s.rolePill}>{roleLabels[role] ?? role}</span>
         </div>
       </div>
 
       <nav aria-label="ড্যাশবোর্ড মেনু" className={s.nav}>
         <ul>
-          {dashboardNav.map(({ label, href, icon: Icon, badge, exact }) => {
+          {nav.map(({ label, href, icon: Icon, badge, exact }) => {
             const active = isActive(pathname, href, exact);
             return (
               <li key={href}>

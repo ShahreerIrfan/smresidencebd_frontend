@@ -15,7 +15,7 @@ export default function DashboardLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <AuthProvider>
-      <RequireAuth>
+      <RequireAuth role="CUSTOMER">
         <DashboardProvider>
           <DashboardFrame>{children}</DashboardFrame>
         </DashboardProvider>

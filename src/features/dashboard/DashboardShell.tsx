@@ -2,7 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { dashboardNav, extraTitles } from "./dashboard.data";
+import {
+  dashboardNav,
+  extraTitles,
+  type DashboardNavItem,
+} from "./dashboard.data";
 import s from "./dashboard.module.css";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -19,6 +23,15 @@ type Props = {
   unreadNotices: number;
   onLogout: () => Promise<void> | void;
   children: ReactNode;
+  /** Defaults to the resident menu; the admin panel passes its own. */
+  nav?: DashboardNavItem[];
+  titles?: Record<string, string>;
+  homePath?: string;
+  /** Heading on the home page; defaults to the resident greeting. */
+  homeTitle?: string;
+  homeSubtitle?: string;
+  /** Bell and help shortcuts in the top bar are resident features. */
+  residentActions?: boolean;
 };
 
 /** Pure layout: sidebar, top bar and mobile drawer. Data comes in as props. */
@@ -28,6 +41,12 @@ export function DashboardShell({
   unreadNotices,
   onLogout,
   children,
+  nav = dashboardNav,
+  titles = extraTitles,
+  homePath = "/dashboard",
+  homeTitle,
+  homeSubtitle,
+  residentActions = true,
 }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -65,16 +84,17 @@ export function DashboardShell({
     }
   }
 
-  const isHome = pathname === "/dashboard";
-  const current = dashboardNav.find(
+  const isHome = pathname === homePath;
+  const current = nav.find(
     (n) =>
       !n.exact && (pathname === n.href || pathname.startsWith(`${n.href}/`)),
   );
   const title = isHome
-    ? `স্বাগতম, ${user.name || "আবাসিক"} 👋`
-    : (current?.title ?? extraTitles[pathname] ?? "ড্যাশবোর্ড");
+    ? (homeTitle ?? `স্বাগতম, ${user.name || "আবাসিক"} 👋`)
+    : (current?.title ?? titles[pathname] ?? "ড্যাশবোর্ড");
   const subtitle = isHome
-    ? "আপনার আবাসনের তথ্য, ভাড়া, সেবা এবং গুরুত্বপূর্ণ আপডেট এক জায়গায়।"
+    ? (homeSubtitle ??
+      "আপনার আবাসনের তথ্য, ভাড়া, সেবা এবং গুরুত্বপূর্ণ আপডেট এক জায়গায়।")
     : undefined;
 
   return (
@@ -90,6 +110,7 @@ export function DashboardShell({
           role={user.role}
           avatar={user.avatar}
           unreadNotices={unreadNotices}
+          nav={nav}
           onNavigate={() => setOpen(false)}
           onLogout={handleLogout}
           loggingOut={loggingOut}
@@ -109,6 +130,7 @@ export function DashboardShell({
           subtitle={subtitle}
           room={room}
           hasUnread={unreadNotices > 0}
+          residentActions={residentActions}
           onOpenMenu={() => setOpen(true)}
           menuOpen={open}
         />
