@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import heroBg from "../../../public/images/home/hero-bg.webp";
 import s from "@/features/home/home.module.css";
+import { WhyChooseUsSection } from "@/features/home/why-choose-us/WhyChooseUsSection";
 import { PropertyTypesSection } from "@/features/home/property-types/PropertyTypesSection";
 
 export default function Home() {
@@ -45,6 +46,7 @@ export default function Home() {
       </section>
 
       <PropertyTypesSection />
+      <WhyChooseUsSection />
     </>
   );
 }
