@@ -10,7 +10,10 @@ export default async function SectionPlaceholder({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
-  const item = dashboardNav.find((n) => n.href === `/dashboard/${section}`);
-  if (!item) notFound();
-  return <p className={s.note}>“{item.title}” পেজটি শীঘ্রই যোগ করা হবে।</p>;
+  const href = `/dashboard/${section}`;
+  const title =
+    dashboardNav.find((n) => n.href === href)?.title ??
+    (section === "applications" ? "নতুন আবেদন" : null);
+  if (!title) notFound();
+  return <p className={s.note}>“{title}” পেজটি শীঘ্রই যোগ করা হবে।</p>;
 }

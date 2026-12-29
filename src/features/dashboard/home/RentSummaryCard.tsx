@@ -1,0 +1,68 @@
+import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
+import { formatMonth, formatMoney, toBn } from "@/lib/format";
+import type { DashboardRent } from "../types";
+import s from "./home.module.css";
+import { rentStatusLabel, rentStatusTone } from "./rent-status";
+
+const R = 52;
+const C = 2 * Math.PI * R;
+
+export function RentSummaryCard({ rent }: { rent: DashboardRent | null }) {
+  const status = rent?.status ?? "NO_CHARGE";
+  const tone = rentStatusTone[status];
+  const pct = rent?.percent_paid ?? 0;
+
+  return (
+    <section className={s.card} aria-labelledby="rent-summary-title">
+      <h2 id="rent-summary-title" className={s.cardTitle}>
+        ভাড়া পরিশোধের সারাংশ
+      </h2>
+
+      <div className={s.summaryBody}>
+        <div
+          className={s.donut}
+          role="img"
+          aria-label={`${toBn(pct)}% পরিশোধিত`}
+        >
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle className={s.donutTrack} cx="60" cy="60" r={R} />
+            <circle
+              className={`${s.donutValue} ${s[`stroke_${tone}`]}`}
+              cx="60"
+              cy="60"
+              r={R}
+              strokeDasharray={`${(C * pct) / 100} ${C}`}
+              transform="rotate(-90 60 60)"
+            />
+          </svg>
+          <span className={`${s.donutCenter} ${s[`tone_${tone}`]}`}>
+            {status === "PAID" ? (
+              <Check size={44} strokeWidth={3} aria-hidden="true" />
+            ) : (
+              `${toBn(pct)}%`
+            )}
+          </span>
+        </div>
+
+        <div className={s.summaryText}>
+          {rent?.period && (
+            <p className={s.summaryMonth}>{formatMonth(rent.period)}</p>
+          )}
+          <p className={`${s.summaryStatus} ${s[`tone_${tone}`]}`}>
+            {rentStatusLabel[status]}
+          </p>
+          {rent?.amount && (
+            <p className={s.summaryMeta}>
+              {formatMoney(rent.paid)} / {formatMoney(rent.amount)}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <Link href="/dashboard/payments" className={s.primaryLink}>
+        পেমেন্ট হিস্ট্রি দেখুন <ArrowRight size={18} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
