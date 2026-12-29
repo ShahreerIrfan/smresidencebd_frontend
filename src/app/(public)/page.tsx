@@ -27,15 +27,11 @@ export default function Home() {
           preload
         />
         <div className={s.heroText}>
-          <span className={s.badge}>ঢাকায় ভাড়া বাসা</span>
           <h1>
             আপনার পরবর্তী
             <em>ঠিকানা</em>
           </h1>
-          <p>
-            ধানমন্ডি, মিরপুর ও উত্তরায় সিট, রুম থেকে পুরো ফ্ল্যাট — আপনার বাজেটে, আপনার
-            পছন্দে।
-          </p>
+          <p>মহাখালীতে সিট, রুম বা পুরো ফ্ল্যাট — আপনার বাজেটে, আপনার পছন্দে।</p>
           <div className={s.actions}>
             <a href="#properties" className={s.btnPrimary}>
               খালি বাসা দেখুন
