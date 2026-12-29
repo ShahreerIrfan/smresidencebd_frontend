@@ -23,12 +23,6 @@ import {
   type RegisterValues,
 } from "./register-validation";
 
-const rentalOptions = [
-  ["SEAT", "সিট", "শেয়ার করা রুমে একটি সিট"],
-  ["ROOM", "রুম", "একটি পুরো রুম"],
-  ["FULL_FLAT", "ফুল ফ্ল্যাট", "পুরো ফ্ল্যাট"],
-] as const;
-
 const documentOptions = [
   ["NID", "জাতীয় পরিচয়পত্র (NID)", "NID নম্বর"],
   ["PASSPORT", "পাসপোর্ট", "পাসপোর্ট নম্বর"],
@@ -49,7 +43,6 @@ const initial: RegisterValues = {
   mobile: "",
   email: "",
   password: "",
-  rental_preference: "",
   document_type: "NID",
   document_number: "",
   permanent_address: "",
@@ -248,34 +241,7 @@ export function RegisterForm() {
 
           {step === 1 && (
             <>
-              <fieldset className={s.rentalSet}>
-                <legend className={s.legend}>কী ধরনের ভাড়া চান?</legend>
-                <div className={s.rentalGrid}>
-                  {rentalOptions.map(([val, label, hint]) => (
-                    <label
-                      key={val}
-                      className={`${s.rentalCard} ${v.rental_preference === val ? s.rentalOn : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="rental_preference"
-                        value={val}
-                        checked={v.rental_preference === val}
-                        onChange={() => set("rental_preference")(val)}
-                      />
-                      <strong>{label}</strong>
-                      <span>{hint}</span>
-                    </label>
-                  ))}
-                </div>
-                {errors.rental_preference && (
-                  <span className={s.fieldError}>
-                    {errors.rental_preference}
-                  </span>
-                )}
-              </fieldset>
-
-              <h2 className={s.section}>পরিচয়পত্র</h2>
+              <h2 className={`${s.section} ${s.sectionFirst}`}>পরিচয়পত্র</h2>
               <div className={s.grid}>
                 <Field label="পরিচয়পত্রের ধরন" error={errors.document_type}>
                   <select

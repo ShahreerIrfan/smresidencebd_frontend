@@ -13,7 +13,6 @@ const base: RegisterValues = {
   mobile: "01712345678",
   email: "a@b.com",
   password: "longenough",
-  rental_preference: "SEAT",
   document_type: "NID",
   document_number: "1234567890",
   permanent_address: "x",
@@ -51,9 +50,6 @@ test("document number rules depend on the type", () => {
 test("each step reports only its own problems", () => {
   for (const step of [0, 1, 2]) assert.deepEqual(validateStep(step, base), {});
   assert.ok(validateStep(0, { ...base, password: "short" }).password);
-  assert.ok(
-    validateStep(1, { ...base, rental_preference: "" }).rental_preference,
-  );
   assert.ok(
     validateStep(1, { ...base, same_as_permanent: false }).current_address,
   );

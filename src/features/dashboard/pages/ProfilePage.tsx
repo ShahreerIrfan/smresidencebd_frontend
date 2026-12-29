@@ -5,12 +5,7 @@ import { fieldErrors, generalError } from "@/lib/api-errors";
 import { api } from "@/lib/auth/client";
 import { useDashboard } from "../DashboardProvider";
 import type { Profile } from "./api-types";
-import {
-  documentTypes,
-  joinAddress,
-  occupationTypes,
-  roomTypes,
-} from "./labels";
+import { documentTypes, joinAddress, occupationTypes } from "./labels";
 import s from "./pages.module.css";
 import { Field, Loading, LoadError } from "./Ui";
 
@@ -139,10 +134,6 @@ export function ProfilePage() {
             নিবন্ধনের তথ্য
           </h2>
           <dl className={s.facts}>
-            <div>
-              <dt>আবাসনের ধরন</dt>
-              <dd>{roomTypes[cp.rental_preference] ?? cp.rental_preference}</dd>
-            </div>
             <div>
               <dt>পরিচয়পত্র</dt>
               <dd>

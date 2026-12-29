@@ -3,7 +3,6 @@ export type RegisterValues = {
   mobile: string;
   email: string;
   password: string;
-  rental_preference: string;
   document_type: string;
   document_number: string;
   permanent_address: string;
@@ -24,7 +23,6 @@ export type RegisterValues = {
 export const STEP_FIELDS: string[][] = [
   ["full_name", "mobile", "email", "password"],
   [
-    "rental_preference",
     "document_type",
     "document_number",
     "permanent_address",
@@ -103,7 +101,6 @@ export function validateStep(
   }
 
   if (step === 1) {
-    need("rental_preference");
     need("occupation_type");
     const docProblem = documentError(v.document_type, v.document_number);
     if (!v.document_number.trim()) e.document_number = REQUIRED;
