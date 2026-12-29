@@ -41,4 +41,8 @@ export const siteContact = {
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/",
   instagram:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/",
+  youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "",
+  linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || "",
+  emergencyPhone: process.env.NEXT_PUBLIC_EMERGENCY_PHONE || "",
+  emergencyAllDay: process.env.NEXT_PUBLIC_EMERGENCY_24_7 === "true",
 };

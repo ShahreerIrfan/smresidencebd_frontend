@@ -1,7 +1,7 @@
 import { siteContact } from "./navigation.data";
 import s from "./header.module.css";
 
-function FacebookIcon() {
+export function FacebookIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -15,7 +15,7 @@ function FacebookIcon() {
   );
 }
 
-function InstagramIcon() {
+export function InstagramIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
