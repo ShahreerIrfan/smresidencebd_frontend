@@ -34,9 +34,9 @@ export const authRoutes = {
 
 // Set these in the environment; anything left empty is simply not shown.
 export const siteContact = {
-  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
-  location: process.env.NEXT_PUBLIC_CONTACT_LOCATION ?? "মহাখালী, ঢাকা",
-  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "",
-  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "",
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+  location: process.env.NEXT_PUBLIC_CONTACT_LOCATION || "মহাখালী, ঢাকা",
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
 };
