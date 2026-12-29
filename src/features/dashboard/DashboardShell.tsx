@@ -1,0 +1,119 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { dashboardNav } from "./dashboard.data";
+import s from "./dashboard.module.css";
+import { Sidebar } from "./Sidebar";
+import { TopBar } from "./TopBar";
+
+export type ShellUser = {
+  name: string;
+  role: string;
+  avatar: string | null;
+};
+
+type Props = {
+  user: ShellUser;
+  room: string | null;
+  unreadNotices: number;
+  onLogout: () => Promise<void> | void;
+  children: ReactNode;
+};
+
+/** Pure layout: sidebar, top bar and mobile drawer. Data comes in as props. */
+export function DashboardShell({
+  user,
+  room,
+  unreadNotices,
+  onLogout,
+  children,
+}: Props) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [prevPath, setPrevPath] = useState(pathname);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // Close the drawer after navigating (adjust state during render, not in an effect).
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setOpen(false);
+  }
+
+  // Escape closes the drawer; the page behind does not scroll while it is open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    asideRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  const isHome = pathname === "/dashboard";
+  const current = dashboardNav.find(
+    (n) =>
+      !n.exact && (pathname === n.href || pathname.startsWith(`${n.href}/`)),
+  );
+  const title = isHome
+    ? `স্বাগতম, ${user.name || "আবাসিক"} 👋`
+    : (current?.title ?? "ড্যাশবোর্ড");
+  const subtitle = isHome
+    ? "আপনার আবাসনের তথ্য, ভাড়া, সেবা এবং গুরুত্বপূর্ণ আপডেট এক জায়গায়।"
+    : undefined;
+
+  return (
+    <div className={s.shell}>
+      <aside
+        id="dashboard-sidebar"
+        ref={asideRef}
+        className={open ? `${s.sidebar} ${s.sidebarOpen}` : s.sidebar}
+      >
+        <Sidebar
+          pathname={pathname}
+          name={user.name}
+          role={user.role}
+          avatar={user.avatar}
+          unreadNotices={unreadNotices}
+          onNavigate={() => setOpen(false)}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
+        />
+      </aside>
+      {open && (
+        <div
+          className={s.backdrop}
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className={s.main}>
+        <TopBar
+          title={title}
+          subtitle={subtitle}
+          room={room}
+          hasUnread={unreadNotices > 0}
+          onOpenMenu={() => setOpen(true)}
+          menuOpen={open}
+        />
+        <main className={s.content}>{children}</main>
+      </div>
+    </div>
+  );
+}
