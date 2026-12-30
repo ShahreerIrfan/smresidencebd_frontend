@@ -1159,3 +1159,145 @@
     cursor: pointer;
   }
 }
+
+/* --- Inline apply box on property details page --- */
+.applyWrap {
+  margin-top: 20px;
+}
+
+.applyWrap .apply {
+  margin-top: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.applyWrap .apply:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.applyForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid rgba(13, 36, 25, 0.14);
+  box-shadow: 0 6px 20px rgba(13, 36, 25, 0.06);
+}
+
+.applyForm h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--deep-green);
+}
+
+.applyField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.applyField span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #3a4a41;
+}
+
+.applyField input,
+.applyField textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #cfd6d1;
+  border-radius: 10px;
+  background: #fafbf9;
+  color: var(--deep-green);
+  font: inherit;
+  font-size: 14.5px;
+  box-sizing: border-box;
+}
+
+.applyField input:focus,
+.applyField textarea:focus {
+  outline: none;
+  border-color: var(--green-mid);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(200, 165, 90, 0.3);
+}
+
+.applyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.applySubmit {
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--deep-green);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.applySubmit:hover:not(:disabled) {
+  background: var(--green-mid);
+}
+
+.applySubmit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.applyCancel {
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(13, 36, 25, 0.2);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--deep-green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.applyError {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(168, 64, 31, 0.1);
+  color: var(--brick);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.applySuccess {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #e6f4ea;
+  border: 1px solid rgba(19, 115, 51, 0.25);
+  color: #137333;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.applySuccess p {
+  margin: 0;
+}
+
+.applyLink {
+  color: var(--deep-green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

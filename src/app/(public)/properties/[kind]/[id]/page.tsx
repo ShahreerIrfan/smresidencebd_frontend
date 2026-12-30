@@ -8,7 +8,9 @@ import {
   furnishingName,
   kindName,
   offerTitle,
+  type OfferKind,
 } from "@/features/properties/api";
+import { PropertyApplyBox } from "@/features/properties/PropertyApplyBox";
 import s from "@/features/properties/properties.module.css";
 import { formatMoney, toBn } from "@/lib/format";
 
@@ -125,16 +127,7 @@ export default async function PropertyDetail({
                 ম্যাপে দেখুন
               </a>
             )}
-            <Link
-              href={`/dashboard/applications?target=${offer.kind}:${offer.id}`}
-              className={s.apply}
-            >
-              আবেদন করুন
-            </Link>
-            <p className={s.hint}>
-              আবেদন করতে লগইন করা লাগবে। অ্যাকাউন্ট না থাকলে লগইন পেজ থেকে নতুন
-              অ্যাকাউন্ট খুলতে পারবেন।
-            </p>
+            <PropertyApplyBox kind={kind as OfferKind} id={offer.id} />
           </div>
         </div>
       </main>
