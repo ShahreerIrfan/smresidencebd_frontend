@@ -40,7 +40,7 @@ export function PropertiesBrowser({
 }) {
   const [kind, setKind] = useState(initialKind);
   const [availability, setAvailability] =
-    useState<AvailabilityFilter>("available");
+    useState<AvailabilityFilter>("all");
   const [floor, setFloor] = useState<string>("all");
   const [minRent, setMinRent] = useState("");
   const [maxRent, setMaxRent] = useState("");
@@ -91,14 +91,14 @@ export function PropertiesBrowser({
 
   const hasActiveFilters =
     kind !== "" ||
-    availability !== "available" ||
+    availability !== "all" ||
     floor !== "all" ||
     minRent !== "" ||
     maxRent !== "";
 
   function resetAll() {
     setKind("");
-    setAvailability("available");
+    setAvailability("all");
     setFloor("all");
     setMinRent("");
     setMaxRent("");

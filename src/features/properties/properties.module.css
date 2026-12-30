@@ -1069,16 +1069,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1.5px solid rgba(13, 36, 25, 0.2);
   border-radius: 12px;
   background: #fff;
   color: var(--deep-green);
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1090,16 +1091,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 0;
   border-radius: 12px;
   background: linear-gradient(135deg, #0b3d2b 0%, #176947 100%);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(12, 61, 43, 0.26);
 }
