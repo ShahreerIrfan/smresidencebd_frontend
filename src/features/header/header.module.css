@@ -187,6 +187,7 @@
 .navLink:focus-visible,
 .login:focus-visible,
 .register:focus-visible,
+.dashboard:focus-visible,
 .menuButton:focus-visible,
 .closeButton:focus-visible {
   outline: 3px solid var(--hd-gold);
@@ -236,6 +237,24 @@
   background: var(--hd-deep);
   transform: translateY(-1px);
   box-shadow: 0 6px 12px -6px rgba(11, 48, 35, 0.6);
+}
+
+.dashboard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 1.5px solid var(--hd-green);
+  color: var(--hd-green);
+  background: transparent;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.dashboard:hover {
+  background: rgba(16, 52, 41, 0.08);
+  transform: translateY(-1px);
 }
 
 .menuButton,
@@ -404,6 +423,7 @@
   .navLink,
   .login,
   .register,
+  .dashboard,
   .mainBar,
   .backdrop,
   .drawer,
