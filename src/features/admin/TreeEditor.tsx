@@ -141,24 +141,32 @@ function AddInline({
     );
   return (
     <form onSubmit={submit} className={s.addForm}>
-      {fields.map((f) => (
-        <Field key={f.key} label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
-          <input
-            value={vals[f.key] ?? ""}
-            inputMode={f.money ? "decimal" : undefined}
-            required={!f.optional}
-            onChange={(e) =>
-              setVals((v) => ({ ...v, [f.key]: e.target.value }))
-            }
-          />
-        </Field>
-      ))}
-      <button className={p.button} disabled={busy}>
-        যোগ করুন
-      </button>
-      <button type="button" className={p.ghost} onClick={() => setOpen(false)}>
-        বাতিল
-      </button>
+      <div className={s.editFields}>
+        {fields.map((f) => (
+          <Field key={f.key} label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
+            <input
+              value={vals[f.key] ?? ""}
+              inputMode={f.money ? "decimal" : undefined}
+              required={!f.optional}
+              onChange={(e) =>
+                setVals((v) => ({ ...v, [f.key]: e.target.value }))
+              }
+            />
+          </Field>
+        ))}
+      </div>
+      <div className={s.editActions}>
+        <button className={p.button} disabled={busy}>
+          যোগ করুন
+        </button>
+        <button
+          type="button"
+          className={p.ghost}
+          onClick={() => setOpen(false)}
+        >
+          বাতিল
+        </button>
+      </div>
     </form>
   );
 }
