@@ -28,12 +28,47 @@ export type AdminTenancy = {
   resident: Person;
   target: TargetRef;
   building: string;
+  building_id?: number;
+  due_amount?: string;
   start_date: string;
   end_date: string | null;
   monthly_rent: string;
   security_deposit: string;
   due_day: number;
   status: "ACTIVE" | "ENDED" | "PENDING";
+};
+
+export type AdminTenancyDetail = AdminTenancy & {
+  customer_profile: {
+    date_joined: string;
+    is_active: boolean;
+    avatar: string | null;
+    rental_preference: string;
+    document_type: string;
+    document_number: string;
+    permanent_address: string;
+    permanent_upazila: string;
+    permanent_district: string;
+    current_address: string;
+    current_upazila: string;
+    current_district: string;
+    same_as_permanent: boolean;
+    occupation_type: string;
+    institution: string;
+    emergency_contact_name: string;
+    emergency_contact_relationship: string;
+    emergency_contact_mobile: string;
+    terms_accepted_at: string | null;
+    privacy_accepted_at: string | null;
+  };
+  charges: {
+    id: number;
+    period: string;
+    amount: string;
+    paid_total: string;
+    due_date: string;
+    status: "UNPAID" | "PARTIAL" | "PAID" | "OVERDUE";
+  }[];
 };
 
 export type Resident = {

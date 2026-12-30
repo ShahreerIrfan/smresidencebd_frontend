@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Eye, Search } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { formatDate, formatMoney } from "@/lib/format";
 import { api } from "@/lib/auth/client";
@@ -12,8 +14,10 @@ import {
   Pill,
 } from "../../dashboard/pages/Ui";
 import { usePaged } from "../../dashboard/pages/usePaged";
-import { errorText, orNull } from "../adminApi";
-import { tenancyStatus } from "./labels";
+import { errorText, orNull, useApi } from "../adminApi";
+import s from "../admin.module.css";
+import type { Building } from "../types";
+import { rentKind, tenancyStatus } from "./labels";
 import { Message, StatusTabs } from "./StatusTabs";
 import { TargetPicker } from "./TargetPicker";
 import type { AdminTenancy, Resident, TargetRef } from "./types";
@@ -138,7 +142,7 @@ function NewTenancy({ onCreated }: { onCreated: () => void }) {
   );
 }
 
-function Row({
+function TenancyRow({
   t,
   onChanged,
 }: {
@@ -147,6 +151,7 @@ function Row({
 }) {
   const [message, setMessage] = useState<string | null>(null);
   const [label, tone] = tenancyStatus[t.status] ?? [t.status, "neutral"];
+  const due = Number(t.due_amount ?? 0);
 
   async function run(fn: () => Promise<AdminTenancy>) {
     setMessage(null);
@@ -158,94 +163,168 @@ function Row({
   }
 
   return (
-    <li className={p.listItem}>
-      <div className={p.itemHead}>
-        <div>
-          <p className={p.itemTitle}>{t.resident.name}</p>
-          <p className={p.itemMeta}>
-            {t.resident.mobile ?? t.resident.email} · {t.target.label}
-          </p>
+    <tr>
+      <td>
+        <div className={s.tablePrimary}>{t.resident.name}</div>
+        <div className={s.tableSub}>
+          {t.resident.mobile ?? t.resident.email}
         </div>
+        <Message text={message} />
+      </td>
+      <td>
+        <div className={s.tableTarget}>
+          <Pill tone="neutral">{rentKind[t.target.kind] ?? t.target.kind}</Pill>
+          <span>{t.target.label}</span>
+        </div>
+      </td>
+      <td>
+        <div className={s.tablePrimary}>
+          {formatMoney(t.monthly_rent)}/মাস
+        </div>
+        <div className={s.tableSub}>
+          {due > 0 ? (
+            <span className={s.dueText}>বকেয়া {formatMoney(due)}</span>
+          ) : (
+            "বকেয়া নেই"
+          )}
+        </div>
+      </td>
+      <td>
         <Pill tone={tone}>{label}</Pill>
-      </div>
-      <p className={p.itemBody}>
-        ভাড়া {formatMoney(t.monthly_rent)}/মাস · ডিপোজিট{" "}
-        {formatMoney(t.security_deposit)} · শুরু {formatDate(t.start_date)}
-        {t.end_date ? ` · শেষ ${formatDate(t.end_date)}` : ""}
-      </p>
-      <Message text={message} />
-      {t.status === "ACTIVE" && (
-        <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-          <button
-            type="button"
-            className={p.ghost}
-            onClick={() => {
-              const rent = prompt(
-                "নতুন মাসিক ভাড়া (পরের বিল থেকে প্রযোজ্য):",
-                String(Number(t.monthly_rent)),
-              );
-              if (rent)
-                void run(() =>
-                  api.patch(`/admin/tenancies/${t.id}/`, {
-                    monthly_rent: rent,
-                  }),
+        <div className={s.tableSub}>শুরু {formatDate(t.start_date)}</div>
+      </td>
+      <td>
+        <Link href={`/admin/tenancies/${t.id}`} className={s.viewDetailsBtn}>
+          <Eye size={14} aria-hidden />
+          বিস্তারিত দেখুন
+        </Link>
+      </td>
+      <td>
+        {t.status === "ACTIVE" ? (
+          <div className={s.tableActions}>
+            <button
+              type="button"
+              className={s.editButton}
+              onClick={() => {
+                const rent = prompt(
+                  `নতুন মাসিক ভাড়া (এখন ${t.monthly_rent}):`,
+                  t.monthly_rent,
                 );
-            }}
-          >
-            ভাড়া বদলান
-          </button>
-          <button
-            type="button"
-            className={p.ghost}
-            onClick={() => {
-              if (
-                confirm(
-                  `${t.resident.name}-এর ভাড়া আজ থেকে শেষ করবেন? আবাসনটি আবার খালি হবে।`,
-                )
-              )
-                void run(() => api.post(`/admin/tenancies/${t.id}/end/`, {}));
-            }}
-          >
-            ভাড়া শেষ করুন
-          </button>
-        </div>
-      )}
-    </li>
+                if (rent)
+                  void run(() =>
+                    api.patch(`/admin/tenancies/${t.id}/`, {
+                      monthly_rent: rent,
+                    }),
+                  );
+              }}
+            >
+              ভাড়া বদলান
+            </button>
+            <button
+              type="button"
+              className={s.editButton}
+              onClick={() => {
+                if (confirm(`${t.resident.name} এর ভাড়া আজ শেষ করবেন?`))
+                  void run(() => api.post(`/admin/tenancies/${t.id}/end/`));
+              }}
+            >
+              ভাড়া শেষ করুন
+            </button>
+          </div>
+        ) : (
+          <span className={s.tableSub}>—</span>
+        )}
+      </td>
+    </tr>
   );
 }
 
 export function TenanciesAdminPage() {
   const [status, setStatus] = useState("ACTIVE");
   const [q, setQ] = useState("");
-  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("");
+  const [building, setBuilding] = useState("");
+  const [dueOnly, setDueOnly] = useState(false);
+
+  const buildings = useApi<Building[]>("/admin/buildings/");
+
   const params = new URLSearchParams();
   if (status) params.set("status", status);
-  if (query) params.set("q", query);
-  const list = usePaged<AdminTenancy>(`/admin/tenancies/?${params}`);
+  if (q.trim()) params.set("q", q.trim());
+  if (kind) params.set("kind", kind);
+  if (building) params.set("building", building);
+  if (dueOnly) params.set("due", "1");
+
+  const list = usePaged<AdminTenancy>(`/admin/tenancies/?${params.toString()}`);
 
   return (
     <div className={p.stack}>
       <NewTenancy onCreated={list.reload} />
-      <StatusTabs
-        value={status}
-        onChange={setStatus}
-        options={[
-          ["ACTIVE", "চলমান"],
-          ["ENDED", "শেষ হয়েছে"],
-          ["", "সব"],
-        ]}
-      />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQuery(q.trim());
-        }}
-        className={p.form}
-      >
-        <Field label="নাম, মোবাইল বা ইমেইল দিয়ে খুঁজুন">
-          <input value={q} onChange={(e) => setQ(e.target.value)} />
-        </Field>
-      </form>
+
+      <div className={s.toolbar}>
+        <div className={s.toolbarHead}>
+          <StatusTabs
+            value={status}
+            onChange={setStatus}
+            options={[
+              ["ACTIVE", "চলমান"],
+              ["ENDED", "শেষ হয়েছে"],
+              ["", "সব"],
+            ]}
+          />
+          <label className={s.dueToggle}>
+            <input
+              type="checkbox"
+              checked={dueOnly}
+              onChange={(e) => setDueOnly(e.target.checked)}
+            />
+            <span>শুধু বকেয়া ভাড়াটিয়া</span>
+          </label>
+        </div>
+
+        <div className={s.filterBar}>
+          <div className={s.searchWrap}>
+            <Search size={15} aria-hidden />
+            <input
+              className={s.searchInput}
+              type="search"
+              placeholder="নাম, মোবাইল বা ইমেইল দিয়ে খুঁজুন…"
+              aria-label="নাম, মোবাইল বা ইমেইল দিয়ে খুঁজুন"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+
+          <div className={s.tenancySelects}>
+            <select
+              aria-label="ভাড়ার ধরন"
+              className={s.statusSelect}
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+            >
+              <option value="">সব ধরন (সিট/রুম/ফ্ল্যাট)</option>
+              <option value="seat">সিট</option>
+              <option value="room">রুম</option>
+              <option value="flat">ফুল ফ্ল্যাট</option>
+            </select>
+
+            <select
+              aria-label="বিল্ডিং"
+              className={s.statusSelect}
+              value={building}
+              onChange={(e) => setBuilding(e.target.value)}
+            >
+              <option value="">সব বিল্ডিং</option>
+              {(buildings.data ?? []).map((b) => (
+                <option key={b.id} value={String(b.id)}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
       <section className={p.panel}>
         {list.error ? (
           <LoadError onRetry={list.reload} />
@@ -253,22 +332,38 @@ export function TenanciesAdminPage() {
           list.loading ? (
             <Loading />
           ) : (
-            <p className={p.empty}>কেউ নেই।</p>
+            <p className={p.empty}>কোনো ভাড়াটিয়া নেই।</p>
           )
         ) : (
-          <ul>
-            {list.items.map((t) => (
-              <Row
-                key={t.id}
-                t={t}
-                onChanged={(u) =>
-                  list.setItems((prev) =>
-                    prev.map((x) => (x.id === u.id ? u : x)),
-                  )
-                }
-              />
-            ))}
-          </ul>
+          <div className={s.tableWrap}>
+            <table className={s.tenancyTable}>
+              <thead>
+                <tr>
+                  <th>ভাড়াটিয়া</th>
+                  <th>আবাসন</th>
+                  <th>ভাড়া ও বকেয়া</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>ভাড়াটিয়ার তথ্য</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.items.map((t) => (
+                  <TenancyRow
+                    key={t.id}
+                    t={t}
+                    onChanged={(u) =>
+                      list.setItems((prev) =>
+                        status && u.status !== status
+                          ? prev.filter((x) => x.id !== u.id)
+                          : prev.map((x) => (x.id === u.id ? u : x)),
+                      )
+                    }
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <MoreButton
           hasNext={list.hasNext}
