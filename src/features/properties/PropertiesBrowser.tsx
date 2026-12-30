@@ -128,46 +128,40 @@ export function PropertiesBrowser({
 
         {/* 1. Residence Type */}
         <section className={s.filterSection}>
-          <h3>আবাসনের ধরন</h3>
-          <div className={s.optionStack} role="radiogroup" aria-label="আবাসনের ধরন">
+          <label htmlFor="kind-select" className={s.filterHeadingLabel}>
+            আবাসনের ধরন
+          </label>
+          <select
+            id="kind-select"
+            className={s.sidebarSelect}
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
+          >
             {kindOptions.map((o) => (
-              <button
-                key={o.value || "all"}
-                type="button"
-                role="radio"
-                aria-checked={kind === o.value}
-                className={`${s.filterOption} ${kind === o.value ? s.filterOptionOn : ""}`}
-                onClick={() => setKind(o.value)}
-              >
-                <span>{o.label}</span>
-              </button>
+              <option key={o.value || "all"} value={o.value}>
+                {o.label}
+              </option>
             ))}
-          </div>
+          </select>
         </section>
 
         {/* 2. Availability */}
         <section className={s.filterSection}>
-          <h3>খালি আছে কিনা</h3>
-          <div className={s.optionStack} role="radiogroup" aria-label="খালি আছে কিনা">
-            {(
-              [
-                ["available", "শুধু খালি আছে"],
-                ["all", "সব আবাসন"],
-                ["occupied", "ভাড়ায় আছে"],
-              ] as const
-            ).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                role="radio"
-                aria-checked={availability === val}
-                className={`${s.filterOption} ${availability === val ? s.filterOptionOn : ""}`}
-                onClick={() => setAvailability(val)}
-              >
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+          <label htmlFor="availability-select" className={s.filterHeadingLabel}>
+            খালি আছে কিনা
+          </label>
+          <select
+            id="availability-select"
+            className={s.sidebarSelect}
+            value={availability}
+            onChange={(e) =>
+              setAvailability(e.target.value as AvailabilityFilter)
+            }
+          >
+            <option value="available">শুধু খালি আছে</option>
+            <option value="all">সব আবাসন</option>
+            <option value="occupied">ভাড়ায় আছে</option>
+          </select>
         </section>
 
         {/* 3. Floor Number */}
