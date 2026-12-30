@@ -175,12 +175,6 @@ export function MealManagementPage() {
                     <Utensils size={15} aria-hidden />
                     মিল ম্যানেজ করুন
                   </Link>
-                  <Link
-                    href={`/admin/buildings/${h.building_id}`}
-                    className={s.editButton}
-                  >
-                    বিল্ডিং দেখুন
-                  </Link>
                 </div>
               </article>
             );
