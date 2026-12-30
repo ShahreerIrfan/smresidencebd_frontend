@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { authRoutes } from "@/features/header/navigation.data";
+import { dashboardNav } from "./dashboard.data";
 import { DashboardShell } from "./DashboardShell";
 import { useDashboard } from "./DashboardProvider";
 import { roomLabel } from "./types";
@@ -20,6 +21,9 @@ export function DashboardFrame({ children }: { children: ReactNode }) {
   }
 
   const profile = data?.user ?? user;
+  const nav = dashboardNav.filter(
+    (item) => !item.seatOnly || data?.tenancy?.kind === "seat",
+  );
   return (
     <DashboardShell
       user={{
@@ -29,6 +33,7 @@ export function DashboardFrame({ children }: { children: ReactNode }) {
       }}
       room={roomLabel(data?.tenancy ?? null)}
       unreadNotices={data?.unread_notice_count ?? 0}
+      nav={nav}
       onLogout={handleLogout}
     >
       {children}

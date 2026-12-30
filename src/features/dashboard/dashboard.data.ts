@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Settings,
   User,
+  Utensils,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -19,6 +20,8 @@ export type DashboardNavItem = {
   title: string;
   /** Match only this exact path for the active state. */
   exact?: boolean;
+  /** Show only to residents renting a seat. */
+  seatOnly?: boolean;
 };
 
 export const dashboardNav: DashboardNavItem[] = [
@@ -34,6 +37,13 @@ export const dashboardNav: DashboardNavItem[] = [
     href: "/dashboard/residence",
     icon: Building2,
     title: "আমার আবাসন",
+  },
+  {
+    label: "আমার মিল",
+    href: "/dashboard/meals",
+    icon: Utensils,
+    title: "আমার মিল",
+    seatOnly: true,
   },
   {
     label: "ভাড়া ও পেমেন্ট",

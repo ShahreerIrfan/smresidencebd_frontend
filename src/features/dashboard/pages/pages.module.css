@@ -395,3 +395,184 @@
     padding: 18px 16px;
   }
 }
+
+/* --- Customer seat-only meal management --- */
+.mealTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mealTopRow h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mealMonthPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deep-green);
+}
+
+.mealMonthPick input {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #cfd6d1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.mealKpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.mealKpiBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f6f8f5;
+  border: 1px solid rgba(13, 36, 25, 0.08);
+}
+
+.mealKpiBox span {
+  font-size: 13px;
+  color: #4a5a51;
+}
+
+.mealKpiBox strong {
+  font-size: 20px;
+  color: var(--deep-green);
+}
+
+.mealTomorrowCard {
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f3faf5 0%, #ffffff 100%);
+  border: 1.5px solid rgba(20, 83, 60, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mealTomorrowHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mealCutoffNote {
+  margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #3a4a41;
+}
+
+.mealBtnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mealChoiceBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(13, 36, 25, 0.2);
+  background: #fff;
+  color: var(--deep-green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mealChoiceBtn:hover:not(:disabled) {
+  border-color: var(--deep-green);
+  background: rgba(13, 36, 25, 0.04);
+}
+
+.mealChoiceBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mealChoiceOn {
+  background: var(--deep-green);
+  border-color: var(--deep-green);
+  color: #fff;
+}
+
+.mealChoiceOn:hover:not(:disabled) {
+  background: var(--green-mid);
+}
+
+.mealListWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mealCustTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.mealCustTable th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a5a51;
+  border-bottom: 1.5px solid rgba(13, 36, 25, 0.12);
+}
+
+.mealCustTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(13, 36, 25, 0.08);
+}
+
+.mealMiniBtns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mealMiniBtn {
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(13, 36, 25, 0.2);
+  background: #fff;
+  color: var(--deep-green);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mealMiniBtnOn {
+  background: var(--deep-green);
+  border-color: var(--deep-green);
+  color: #fff;
+}
+
+.mealLockedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #6b7a72;
+}
