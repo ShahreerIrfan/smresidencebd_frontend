@@ -10,13 +10,6 @@ import s from "./properties.module.css";
 type AvailabilityFilter = "all" | "available" | "occupied";
 type SortMode = "rent-asc" | "rent-desc" | "floor-asc";
 
-const RENT_PRESETS = [
-  { label: "৳ ৫,০০০ পর্যন্ত", min: "", max: "5000" },
-  { label: "৳ ৫,০০০ – ১০,০০০", min: "5000", max: "10000" },
-  { label: "৳ ১০,০০০ – ২০,০০০", min: "10000", max: "20000" },
-  { label: "৳ ২০,০০০+", min: "20000", max: "" },
-];
-
 export function PropertiesBrowser({
   offers,
   initialKind,
@@ -212,29 +205,6 @@ export function PropertiesBrowser({
                 onChange={(e) => setMaxRent(e.target.value)}
               />
             </label>
-          </div>
-          <div className={s.presetChips}>
-            {RENT_PRESETS.map((p) => {
-              const active = minRent === p.min && maxRent === p.max;
-              return (
-                <button
-                  key={p.label}
-                  type="button"
-                  className={`${s.presetChip} ${active ? s.presetChipOn : ""}`}
-                  onClick={() => {
-                    if (active) {
-                      setMinRent("");
-                      setMaxRent("");
-                    } else {
-                      setMinRent(p.min);
-                      setMaxRent(p.max);
-                    }
-                  }}
-                >
-                  {p.label}
-                </button>
-              );
-            })}
           </div>
         </section>
       </aside>
