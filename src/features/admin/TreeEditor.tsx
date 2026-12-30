@@ -200,6 +200,7 @@ type EditField = {
   value: string;
   options?: { value: string; label: string }[];
   number?: boolean;
+  multiline?: boolean;
   optional?: boolean;
 };
 
@@ -254,6 +255,14 @@ function EditForm({
                 </option>
               ))}
             </select>
+          ) : f.multiline ? (
+            <textarea
+              rows={3}
+              value={vals[f.key]}
+              onChange={(e) =>
+                setVals((v) => ({ ...v, [f.key]: e.target.value }))
+              }
+            />
           ) : (
             <input
               value={vals[f.key]}
@@ -431,7 +440,7 @@ function RoomBlock({
 function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/flats/${flat.id}/`, body));
-  const name = `ফ্ল্যাট ${flat.block ? `${flat.block}-` : ""}${flat.unit_number}`;
+  const name = `ফ্ল্যাট ${flat.unit_number}`;
   const info = flatTypeInfo[flat.flat_type];
   const whole = flat.flat_type === "WHOLE";
   const [open, setOpen] = useState(true);
@@ -490,8 +499,15 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
           fields={[
             {
               key: "unit_number",
-              label: "ফ্ল্যাট নম্বর",
+              label: "ফ্ল্যাটের নাম",
               value: flat.unit_number,
+            },
+            {
+              key: "description",
+              label: "ফ্ল্যাটের বিবরণ",
+              value: flat.description,
+              multiline: true,
+              optional: true,
             },
             {
               key: "floor",
@@ -499,7 +515,6 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
               value: String(flat.floor),
               number: true,
             },
-            { key: "block", label: "ব্লক", value: flat.block, optional: true },
             ...(flat.rooms.length === 0
               ? [
                   {
@@ -521,11 +536,17 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
             patch({
               unit_number: v.unit_number.trim(),
               floor: Number(v.floor) || 0,
-              block: (v.block ?? "").trim(),
+              description: (v.description ?? "").trim(),
               ...(v.flat_type ? { flat_type: v.flat_type } : {}),
             })
           }
         />
+      )}
+      {editing && (
+        <div className={s.editForm}>
+          <strong>ফ্ল্যাটের ছবি</strong>
+          <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
+        </div>
       )}
       {open && (
         <div className={s.flatBody}>
@@ -584,7 +605,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
   const [type, setType] = useState<FlatType | null>(null);
   const [v, setV] = useState({
     unit_number: "",
-    block: "",
+    description: "",
     floor: "1",
     whole_rent: "",
     rooms: "2",
@@ -592,6 +613,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
     seats: "4",
     seatRent: "",
   });
+  const [image, setImage] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
     setV((x) => ({ ...x, [k]: e.target.value }));
@@ -599,6 +621,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
   function close() {
     setOpen(false);
     setType(null);
+    setImage(null);
     setProblem(null);
   }
 
@@ -614,25 +637,37 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
     if (type === "HOSTEL" && seats > 0 && !(Number(v.seatRent) > 0))
       return setProblem("প্রতি সিটের ভাড়া দিন।");
     setProblem(null);
-    const ok = await act(() =>
-      api.post("/admin/flats/quick-create/", {
-        building: buildingId,
-        flat_type: type,
-        block: v.block.trim(),
-        floor: Number(v.floor) || 0,
-        unit_number: v.unit_number.trim(),
-        whole_rent: type === "WHOLE" ? orNull(v.whole_rent) : null,
-        rooms: Array.from({ length: rooms }, (_, i) => ({
-          room_number: String(i + 1),
-          whole_rent: type === "ROOMS" ? orNull(v.roomRent) : null,
-          seats: Array.from({ length: seats }, (_, j) => ({
-            seat_number: String(j + 1),
-            rent: v.seatRent,
+    let createdId: number | null = null;
+    await act(async () => {
+      const flat = await api.post<{ id: number }>(
+        "/admin/flats/quick-create/",
+        {
+          building: buildingId,
+          flat_type: type,
+          description: v.description.trim(),
+          floor: Number(v.floor) || 0,
+          unit_number: v.unit_number.trim(),
+          whole_rent: type === "WHOLE" ? orNull(v.whole_rent) : null,
+          rooms: Array.from({ length: rooms }, (_, i) => ({
+            room_number: String(i + 1),
+            whole_rent: type === "ROOMS" ? orNull(v.roomRent) : null,
+            seats: Array.from({ length: seats }, (_, j) => ({
+              seat_number: String(j + 1),
+              rent: v.seatRent,
+            })),
           })),
-        })),
-      }),
-    );
-    if (ok) close();
+        },
+      );
+      createdId = flat.id;
+      if (image) {
+        const form = new FormData();
+        form.append("image", image);
+        form.append("unit", String(flat.id));
+        form.append("is_cover", "true");
+        await api.request("/admin/photos/", { method: "POST", body: form });
+      }
+    });
+    if (createdId !== null) close();
   }
 
   if (!open)
@@ -665,7 +700,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
           <p className={p.muted}>২. ফ্ল্যাটের তথ্য</p>
           {problem && <p className={p.formError}>{problem}</p>}
           <div className={p.grid2}>
-            <Field label="ফ্ল্যাট নম্বর">
+            <Field label="ফ্ল্যাটের নাম">
               <input
                 value={v.unit_number}
                 onChange={set("unit_number")}
@@ -680,8 +715,19 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
                 onChange={set("floor")}
               />
             </Field>
-            <Field label="ব্লক (ঐচ্ছিক)">
-              <input value={v.block} onChange={set("block")} />
+            <Field label="ফ্ল্যাটের ছবি (ঐচ্ছিক)">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              />
+            </Field>
+            <Field label="ফ্ল্যাটের বিবরণ (ঐচ্ছিক)">
+              <textarea
+                rows={3}
+                value={v.description}
+                onChange={set("description")}
+              />
             </Field>
             {type === "WHOLE" && (
               <Field label="ফ্ল্যাটের মাসিক ভাড়া (৳)">
@@ -813,7 +859,7 @@ export function TreeEditor({
         <input
           className={s.search}
           type="search"
-          placeholder="ফ্ল্যাট নম্বর খুঁজুন…"
+          placeholder="ফ্ল্যাটের নাম খুঁজুন…"
           aria-label="ফ্ল্যাট খুঁজুন"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -821,9 +867,7 @@ export function TreeEditor({
       )}
       {tree.flats
         .filter((f) =>
-          `${f.block}${f.unit_number}`
-            .toLowerCase()
-            .includes(q.trim().toLowerCase()),
+          f.unit_number.toLowerCase().includes(q.trim().toLowerCase()),
         )
         .map((flat) => (
           <FlatCard key={flat.id} flat={flat} act={act} />

@@ -442,9 +442,9 @@
   gap: 4px;
 }
 .editForm {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
   gap: 12px;
   margin-top: 12px;
   padding: 14px;
@@ -452,8 +452,8 @@
   border-radius: 12px;
   background: #fffdf6;
 }
-.editForm > label {
-  flex: 1 1 150px;
+.editForm textarea {
+  min-height: 84px;
 }
 .seatRow {
   padding: 8px 12px;
