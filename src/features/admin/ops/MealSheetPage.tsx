@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, ChevronLeft, ChevronRight, Save } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Save,
+} from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { formatMoney, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
 import p from "../../dashboard/pages/pages.module.css";
@@ -91,6 +97,18 @@ export function MealSheetPage({ id }: { id: number }) {
 
   const data =
     override && override.month === month ? override.data : sheet.data;
+
+  const reloadSheet = sheet.reload;
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        setOverride(null);
+        void reloadSheet();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [reloadSheet]);
 
   if (sheet.error) return <LoadError onRetry={() => void sheet.reload()} />;
   if (!data) return <Loading />;
@@ -227,6 +245,18 @@ export function MealSheetPage({ id }: { id: number }) {
               {saving ? "সংরক্ষণ…" : "সংরক্ষণ"}
             </button>
           </form>
+          <button
+            type="button"
+            className={s.editButton}
+            title="সর্বশেষ মিল ডেটা আনুন"
+            onClick={() => {
+              setOverride(null);
+              void sheet.reload();
+            }}
+          >
+            <RefreshCw size={15} aria-hidden />
+            রিফ্রেশ
+          </button>
         </div>
       </section>
 
