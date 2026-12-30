@@ -638,15 +638,6 @@
   flex-wrap: wrap;
   gap: 12px;
 }
-.toolbarRight {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.expandBtns {
-  display: inline-flex;
-  gap: 8px;
-}
 .filterBar {
   display: flex;
   align-items: center;

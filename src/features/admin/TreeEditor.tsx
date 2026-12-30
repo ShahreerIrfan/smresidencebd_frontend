@@ -478,15 +478,7 @@ function RoomBlock({
   );
 }
 
-function FlatCard({
-  flat,
-  act,
-  forceOpen,
-}: {
-  flat: TreeFlat;
-  act: Act;
-  forceOpen?: boolean;
-}) {
+function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/flats/${flat.id}/`, body));
   const name = `ফ্ল্যাট ${flat.unit_number}`;
@@ -496,7 +488,6 @@ function FlatCard({
   const [open, setOpen] = useState(!whole && flat.rooms.length === 0);
   const [editing, setEditing] = useState(false);
   const [photosOpen, setPhotosOpen] = useState(false);
-  const isOpen = forceOpen !== undefined ? forceOpen : open;
   return (
     <section className={s.flat}>
       <div className={s.flatHeader}>
@@ -504,13 +495,13 @@ function FlatCard({
           <button
             type="button"
             className={s.flatToggle}
-            aria-expanded={isOpen}
+            aria-expanded={open}
             onClick={() => setOpen((x) => !x)}
           >
             <ChevronDown
               size={18}
               aria-hidden
-              className={`${s.chev} ${isOpen ? "" : s.chevShut}`}
+              className={`${s.chev} ${open ? "" : s.chevShut}`}
             />
             <h3 className={s.flatTitle}>
               {name} <small>{toBn(flat.floor)} তলা</small>
@@ -613,7 +604,7 @@ function FlatCard({
           <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
         </div>
       )}
-      {isOpen && (
+      {open && (
         <div className={s.flatBody}>
           {!whole && flat.rooms.length === 0 && (
             <p className={p.muted}>
@@ -883,7 +874,6 @@ export function TreeEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState<FlatType | "ALL">("ALL");
-  const [expandMode, setExpandMode] = useState<boolean | undefined>(undefined);
 
   const act: Act = async (fn) => {
     setMessage(null);
@@ -925,26 +915,6 @@ export function TreeEditor({
             <p className={p.muted}>
               ভাড়ার ঘরে লিখে বাইরে ক্লিক করলেই সাথে সাথে সংরক্ষণ হয়।
             </p>
-          </div>
-          <div className={s.toolbarRight}>
-            {tree.flats.length > 0 && (
-              <div className={s.expandBtns}>
-                <button
-                  type="button"
-                  className={s.editButton}
-                  onClick={() => setExpandMode(true)}
-                >
-                  সব খুলুন
-                </button>
-                <button
-                  type="button"
-                  className={s.editButton}
-                  onClick={() => setExpandMode(false)}
-                >
-                  সব বন্ধ
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
@@ -1000,12 +970,7 @@ export function TreeEditor({
         <p className={p.empty}>আপনার ফিল্টারের সাথে কোনো ফ্ল্যাট মেলেনি।</p>
       )}
       {filtered.map((flat) => (
-        <FlatCard
-          key={`${flat.id}-${String(expandMode)}`}
-          flat={flat}
-          act={act}
-          forceOpen={expandMode}
-        />
+        <FlatCard key={flat.id} flat={flat} act={act} />
       ))}
     </div>
   );
