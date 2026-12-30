@@ -6,6 +6,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Sparkles,
+  Utensils,
   Wallet,
 } from "lucide-react";
 import type { DashboardNavItem } from "../dashboard/dashboard.data";
@@ -41,6 +42,12 @@ export const adminNav: DashboardNavItem[] = [
     href: "/admin/buildings",
     icon: Building2,
     title: "বিল্ডিং ও আবাসন",
+  },
+  {
+    label: "মিল ম্যানেজমেন্ট",
+    href: "/admin/meal-management",
+    icon: Utensils,
+    title: "মিল ম্যানেজমেন্ট",
   },
   {
     label: "সেবা অনুরোধ",

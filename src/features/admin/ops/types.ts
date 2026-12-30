@@ -130,3 +130,18 @@ export type AdminServiceRequest = {
   admin_note: string;
   created_at: string;
 };
+
+export type MealHostel = {
+  id: number;
+  hostel_name: string;
+  unit_number: string;
+  block: string;
+  floor: number;
+  status: "AVAILABLE" | "MAINTENANCE";
+  building_id: number;
+  building_name: string;
+  area: string;
+  room_count: number;
+  seat_count: number;
+  occupied_seats: number;
+};
