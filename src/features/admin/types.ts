@@ -52,6 +52,11 @@ export type TreeSeat = {
   id: number;
   seat_number: string;
   rent: string;
+  size_sqft: number | null;
+  attached_bath: boolean;
+  balcony: boolean;
+  ac: boolean;
+  furnishing: "NONE" | "SEMI" | "FULL";
   status: Status;
   notes: string;
   occupant: Occupant;

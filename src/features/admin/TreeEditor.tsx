@@ -125,11 +125,21 @@ function AddInline({
   onAdd,
 }: {
   label: string;
-  fields: { key: string; label: string; money?: boolean; optional?: boolean }[];
+  fields: {
+    key: string;
+    label: string;
+    money?: boolean;
+    number?: boolean;
+    optional?: boolean;
+    defaultValue?: string;
+    options?: { value: string; label: string }[];
+  }[];
   onAdd: (values: Record<string, string>) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
-  const [vals, setVals] = useState<Record<string, string>>({});
+  const initialVals = () =>
+    Object.fromEntries(fields.map((f) => [f.key, f.defaultValue ?? ""]));
+  const [vals, setVals] = useState<Record<string, string>>(initialVals);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -138,7 +148,7 @@ function AddInline({
     const ok = await onAdd(vals);
     setBusy(false);
     if (ok) {
-      setVals({});
+      setVals(initialVals());
       setOpen(false);
     }
   }
@@ -148,7 +158,10 @@ function AddInline({
       <button
         type="button"
         className={s.addButton}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setVals(initialVals());
+          setOpen(true);
+        }}
       >
         + {label}
       </button>
@@ -158,14 +171,31 @@ function AddInline({
       <div className={s.editFields}>
         {fields.map((f) => (
           <Field key={f.key} label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
-            <input
-              value={vals[f.key] ?? ""}
-              inputMode={f.money ? "decimal" : undefined}
-              required={!f.optional}
-              onChange={(e) =>
-                setVals((v) => ({ ...v, [f.key]: e.target.value }))
-              }
-            />
+            {f.options ? (
+              <select
+                value={vals[f.key] ?? f.defaultValue ?? ""}
+                onChange={(e) =>
+                  setVals((v) => ({ ...v, [f.key]: e.target.value }))
+                }
+              >
+                {f.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                value={vals[f.key] ?? ""}
+                type={f.number ? "number" : "text"}
+                min={f.number ? 0 : undefined}
+                inputMode={f.money ? "decimal" : undefined}
+                required={!f.optional}
+                onChange={(e) =>
+                  setVals((v) => ({ ...v, [f.key]: e.target.value }))
+                }
+              />
+            )}
           </Field>
         ))}
       </div>
@@ -394,9 +424,69 @@ function SeatRow({
         <EditForm
           fields={[
             { key: "seat_number", label: "সিট নম্বর", value: seat.seat_number },
+            {
+              key: "size_sqft",
+              label: "আয়তন (বর্গফুট)",
+              value: seat.size_sqft !== null ? String(seat.size_sqft) : "",
+              number: true,
+              optional: true,
+            },
+            {
+              key: "attached_bath",
+              label: "সংযুক্ত বাথরুম",
+              value: String(seat.attached_bath),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "balcony",
+              label: "বারান্দা",
+              value: String(seat.balcony),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "ac",
+              label: "এসি",
+              value: String(seat.ac),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "furnishing",
+              label: "আসবাব",
+              value: seat.furnishing,
+              options: [
+                { value: "NONE", label: "আসবাব ছাড়া" },
+                { value: "SEMI", label: "আংশিক আসবাবসহ" },
+                { value: "FULL", label: "সম্পূর্ণ আসবাবসহ" },
+              ],
+            },
+            {
+              key: "notes",
+              label: "নোট",
+              value: seat.notes,
+              optional: true,
+            },
           ]}
           onClose={() => setEditing(false)}
-          onSave={(v) => patch({ seat_number: v.seat_number.trim() })}
+          onSave={(v) =>
+            patch({
+              seat_number: v.seat_number.trim(),
+              size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
+              attached_bath: v.attached_bath === "true",
+              balcony: v.balcony === "true",
+              ac: v.ac === "true",
+              furnishing: v.furnishing,
+              notes: (v.notes ?? "").trim(),
+            })
+          }
         />
       )}
     </div>
@@ -502,6 +592,50 @@ function RoomBlock({
             fields={[
               { key: "seat_number", label: "সিট নম্বর" },
               { key: "rent", label: "ভাড়া (৳)", money: true },
+              {
+                key: "size_sqft",
+                label: "আয়তন (বর্গফুট)",
+                number: true,
+                optional: true,
+              },
+              {
+                key: "attached_bath",
+                label: "সংযুক্ত বাথরুম",
+                defaultValue: "false",
+                options: [
+                  { value: "false", label: "নেই" },
+                  { value: "true", label: "আছে" },
+                ],
+              },
+              {
+                key: "balcony",
+                label: "বারান্দা",
+                defaultValue: "false",
+                options: [
+                  { value: "false", label: "নেই" },
+                  { value: "true", label: "আছে" },
+                ],
+              },
+              {
+                key: "ac",
+                label: "এসি",
+                defaultValue: "false",
+                options: [
+                  { value: "false", label: "নেই" },
+                  { value: "true", label: "আছে" },
+                ],
+              },
+              {
+                key: "furnishing",
+                label: "আসবাব",
+                defaultValue: "NONE",
+                options: [
+                  { value: "NONE", label: "আসবাব ছাড়া" },
+                  { value: "SEMI", label: "আংশিক আসবাবসহ" },
+                  { value: "FULL", label: "সম্পূর্ণ আসবাবসহ" },
+                ],
+              },
+              { key: "notes", label: "নোট", optional: true },
             ]}
             onAdd={(v) =>
               act(() =>
@@ -509,6 +643,12 @@ function RoomBlock({
                   room: room.id,
                   seat_number: v.seat_number.trim(),
                   rent: v.rent,
+                  size_sqft: v.size_sqft?.trim() ? Number(v.size_sqft) : null,
+                  attached_bath: v.attached_bath === "true",
+                  balcony: v.balcony === "true",
+                  ac: v.ac === "true",
+                  furnishing: v.furnishing || "NONE",
+                  notes: (v.notes ?? "").trim(),
                 }),
               )
             }
