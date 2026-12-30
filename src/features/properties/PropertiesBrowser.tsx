@@ -1,14 +1,35 @@
 "use client";
 
-import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import {
+  BedDouble,
+  Building2,
+  CalendarOff,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Coins,
+  DoorOpen,
+  Filter,
+  Layers,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { toBn } from "@/lib/format";
-import { kindOptions, type PublicOffer } from "./api";
+import { type PublicOffer } from "./api";
 import { PropertyCard } from "./PropertyCard";
 import s from "./properties.module.css";
 
 type AvailabilityFilter = "all" | "available" | "occupied";
 type SortMode = "rent-asc" | "rent-desc" | "floor-asc";
+
+const KIND_CARDS = [
+  { value: "seat", label: "সিট", icon: BedDouble },
+  { value: "room", label: "রুম", icon: DoorOpen },
+  { value: "flat", label: "ফ্ল্যাট", icon: Building2 },
+] as const;
 
 export function PropertiesBrowser({
   offers,
@@ -25,6 +46,16 @@ export function PropertiesBrowser({
   const [maxRent, setMaxRent] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("rent-asc");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [openSections, setOpenSections] = useState({
+    kind: true,
+    availability: true,
+    floor: true,
+    rent: true,
+  });
+
+  const toggleSection = (key: keyof typeof openSections) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const floors = useMemo(() => {
     const set = new Set<number>();
@@ -80,133 +111,285 @@ export function PropertiesBrowser({
           type="button"
           className={s.mobileFilterBtn}
           aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((x) => !x)}
+          onClick={() => setMobileOpen(true)}
         >
           <SlidersHorizontal size={16} aria-hidden="true" />
-          ফিল্টার {mobileOpen ? "বন্ধ করুন" : "দেখুন"}
+          ফিল্টার করুন
         </button>
         <span className={s.resultCount}>
           মোট <b>{toBn(filtered.length)}</b>টি আবাসন
         </span>
       </div>
 
+      {mobileOpen && (
+        <div
+          className={s.mobileBackdrop}
+          aria-hidden="true"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
       <aside
         className={`${s.sidebar} ${mobileOpen ? s.sidebarOpen : ""}`}
         aria-label="আবাসন ফিল্টার"
       >
-        <div className={s.sidebarHead}>
-          <h2>
-            <SlidersHorizontal size={17} aria-hidden="true" /> ফিল্টার
-          </h2>
-          <div className={s.sidebarHeadActions}>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className={s.resetBtn}
-                onClick={resetAll}
-              >
-                <RotateCcw size={13} aria-hidden="true" /> রিসেট
-              </button>
-            )}
+        <div className={s.sidebarBanner}>
+          <div className={s.bannerBg} aria-hidden="true" />
+          <div className={s.bannerContent}>
+            <div className={s.bannerIconBox}>
+              <Filter size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
+            <div>
+              <h2>ফিল্টার</h2>
+              <p>আপনার পছন্দ অনুযায়ী ফলাফল নির্ধারণ করুন</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={s.mobileCloseBtn}
+            aria-label="ফিল্টার বন্ধ করুন"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className={s.sidebarBody}>
+          {/* 1. Residence Type */}
+          <section className={s.fSection}>
             <button
               type="button"
-              className={s.mobileCloseBtn}
-              aria-label="ফিল্টার বন্ধ করুন"
+              className={s.fHead}
+              aria-expanded={openSections.kind}
+              onClick={() => toggleSection("kind")}
+            >
+              <span className={s.fHeadLeft}>
+                <span className={s.fIconBadge}>
+                  <Building2 size={16} aria-hidden="true" />
+                </span>
+                <span>আবাসনের ধরন</span>
+              </span>
+              {openSections.kind ? (
+                <ChevronUp size={18} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={18} aria-hidden="true" />
+              )}
+            </button>
+            {openSections.kind && (
+              <div
+                className={s.kindGrid}
+                role="radiogroup"
+                aria-label="আবাসনের ধরন"
+              >
+                {KIND_CARDS.map((card) => {
+                  const Icon = card.icon;
+                  const active = kind === card.value;
+                  return (
+                    <button
+                      key={card.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`${s.kindCard} ${active ? s.kindCardOn : ""}`}
+                      onClick={() => setKind(active ? "" : card.value)}
+                    >
+                      {active && (
+                        <span className={s.checkBadge} aria-hidden="true">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                      )}
+                      <Icon size={24} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{card.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Availability */}
+          <section className={s.fSection}>
+            <button
+              type="button"
+              className={s.fHead}
+              aria-expanded={openSections.availability}
+              onClick={() => toggleSection("availability")}
+            >
+              <span className={s.fHeadLeft}>
+                <span className={s.fIconBadge}>
+                  <BedDouble size={16} aria-hidden="true" />
+                </span>
+                <span>খালি আছে কিনা</span>
+              </span>
+              {openSections.availability ? (
+                <ChevronUp size={18} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={18} aria-hidden="true" />
+              )}
+            </button>
+            {openSections.availability && (
+              <div
+                className={s.availGrid}
+                role="radiogroup"
+                aria-label="খালি আছে কিনা"
+              >
+                {(
+                  [
+                    ["available", "শুধু খালি আছে", BedDouble],
+                    ["occupied", "শুধু খালি নেই", CalendarOff],
+                  ] as const
+                ).map(([val, label, Icon]) => {
+                  const active = availability === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`${s.availCard} ${active ? s.availCardOn : ""}`}
+                      onClick={() =>
+                        setAvailability(active ? "all" : val)
+                      }
+                    >
+                      {active && (
+                        <span className={s.checkBadge} aria-hidden="true">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                      )}
+                      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 3. Floor Number */}
+          <section className={s.fSection}>
+            <button
+              type="button"
+              className={s.fHead}
+              aria-expanded={openSections.floor}
+              onClick={() => toggleSection("floor")}
+            >
+              <span className={s.fHeadLeft}>
+                <span className={s.fIconBadge}>
+                  <Layers size={16} aria-hidden="true" />
+                </span>
+                <span>তলা নম্বর</span>
+              </span>
+              {openSections.floor ? (
+                <ChevronUp size={18} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={18} aria-hidden="true" />
+              )}
+            </button>
+            {openSections.floor && (
+              <div className={s.floorSelectWrap}>
+                <Layers size={17} className={s.floorSelectIcon} aria-hidden="true" />
+                <select
+                  aria-label="তলা নম্বর"
+                  className={s.floorSelect}
+                  value={floor}
+                  onChange={(e) => setFloor(e.target.value)}
+                >
+                  <option value="all">সব তলা</option>
+                  {floors.map((f) => (
+                    <option key={f} value={String(f)}>
+                      {toBn(f)} তলা
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={17}
+                  className={s.floorSelectChevron}
+                  aria-hidden="true"
+                />
+              </div>
+            )}
+          </section>
+
+          {/* 4. Rent Range */}
+          <section className={s.fSection}>
+            <button
+              type="button"
+              className={s.fHead}
+              aria-expanded={openSections.rent}
+              onClick={() => toggleSection("rent")}
+            >
+              <span className={s.fHeadLeft}>
+                <span className={s.fIconBadge}>
+                  <Coins size={16} aria-hidden="true" />
+                </span>
+                <span>মাসিক ভাড়ার সীমা (৳)</span>
+              </span>
+              {openSections.rent ? (
+                <ChevronUp size={18} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={18} aria-hidden="true" />
+              )}
+            </button>
+            {openSections.rent && (
+              <div className={s.rentGrid}>
+                <label className={s.rentBox}>
+                  <span>সর্বনিম্ন ভাড়া</span>
+                  <div className={s.rentInputWrap}>
+                    <span className={s.takaBadge} aria-hidden="true">
+                      ৳
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={500}
+                      inputMode="numeric"
+                      placeholder="০"
+                      value={minRent}
+                      onChange={(e) => setMinRent(e.target.value)}
+                    />
+                  </div>
+                </label>
+                <label className={s.rentBox}>
+                  <span>সর্বোচ্চ ভাড়া</span>
+                  <div className={s.rentInputWrap}>
+                    <span className={s.takaBadge} aria-hidden="true">
+                      ৳
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={500}
+                      inputMode="numeric"
+                      placeholder="যেকোনো"
+                      value={maxRent}
+                      onChange={(e) => setMaxRent(e.target.value)}
+                    />
+                  </div>
+                </label>
+              </div>
+            )}
+          </section>
+
+          <div className={s.sidebarFooter}>
+            <button
+              type="button"
+              className={s.clearAllBtn}
+              onClick={resetAll}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              সব মুছে ফেলুন
+            </button>
+            <button
+              type="button"
+              className={s.applyBtn}
               onClick={() => setMobileOpen(false)}
             >
-              <X size={18} aria-hidden="true" />
+              <Filter size={15} aria-hidden="true" />
+              ফিল্টার প্রয়োগ করুন
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
-
-        {/* 1. Residence Type */}
-        <section className={s.filterSection}>
-          <label htmlFor="kind-select" className={s.filterHeadingLabel}>
-            আবাসনের ধরন
-          </label>
-          <select
-            id="kind-select"
-            className={s.sidebarSelect}
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
-          >
-            {kindOptions.map((o) => (
-              <option key={o.value || "all"} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </section>
-
-        {/* 2. Availability */}
-        <section className={s.filterSection}>
-          <label htmlFor="availability-select" className={s.filterHeadingLabel}>
-            খালি আছে কিনা
-          </label>
-          <select
-            id="availability-select"
-            className={s.sidebarSelect}
-            value={availability}
-            onChange={(e) =>
-              setAvailability(e.target.value as AvailabilityFilter)
-            }
-          >
-            <option value="available">শুধু খালি আছে</option>
-            <option value="all">সব আবাসন</option>
-            <option value="occupied">ভাড়ায় আছে</option>
-          </select>
-        </section>
-
-        {/* 3. Floor Number */}
-        <section className={s.filterSection}>
-          <label htmlFor="floor-select" className={s.filterHeadingLabel}>
-            তলা নম্বর
-          </label>
-          <select
-            id="floor-select"
-            className={s.sidebarSelect}
-            value={floor}
-            onChange={(e) => setFloor(e.target.value)}
-          >
-            <option value="all">সব তলা</option>
-            {floors.map((f) => (
-              <option key={f} value={String(f)}>
-                {toBn(f)} তলা
-              </option>
-            ))}
-          </select>
-        </section>
-
-        {/* 4. Rent Range */}
-        <section className={s.filterSection}>
-          <h3>মাসিক ভাড়ার সীমা (৳)</h3>
-          <div className={s.rangeInputs}>
-            <label className={s.rangeField}>
-              <span>সর্বনিম্ন</span>
-              <input
-                type="number"
-                min={0}
-                step={500}
-                inputMode="numeric"
-                placeholder="০"
-                value={minRent}
-                onChange={(e) => setMinRent(e.target.value)}
-              />
-            </label>
-            <label className={s.rangeField}>
-              <span>সর্বোচ্চ</span>
-              <input
-                type="number"
-                min={0}
-                step={500}
-                inputMode="numeric"
-                placeholder="যেকোনো"
-                value={maxRent}
-                onChange={(e) => setMaxRent(e.target.value)}
-              />
-            </label>
-          </div>
-        </section>
       </aside>
 
       <div className={s.mainCol}>
