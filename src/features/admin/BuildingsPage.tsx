@@ -7,12 +7,14 @@ import p from "../dashboard/pages/pages.module.css";
 import { Loading, LoadError, Pill } from "../dashboard/pages/Ui";
 import { BuildingForm } from "./BuildingForm";
 import { useApi } from "./adminApi";
+import s from "./admin.module.css";
 import type { Amenity, Building } from "./types";
 
 export function BuildingsPage() {
   const buildings = useApi<Building[]>("/admin/buildings/");
   const amenities = useApi<Amenity[]>("/admin/amenities/");
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
 
   if (buildings.error || amenities.error)
     return (
@@ -60,41 +62,66 @@ export function BuildingsPage() {
             ফ্ল্যাট, রুম ও সিট বানান।
           </p>
         ) : (
-          <table className={p.table}>
-            <thead>
-              <tr>
-                <th>নাম</th>
-                <th>এলাকা</th>
-                <th className={p.num}>তলা</th>
-                <th>অবস্থা</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {buildings.data.map((b) => (
-                <tr key={b.id}>
-                  <td data-label="নাম">
-                    <strong>{b.name}</strong>
-                    <div className={p.itemMeta}>{b.address}</div>
-                  </td>
-                  <td data-label="এলাকা">{b.area}</td>
-                  <td data-label="তলা" className={p.num}>
-                    {b.total_floors ? toBn(b.total_floors) : "—"}
-                  </td>
-                  <td data-label="অবস্থা">
-                    <Pill tone={b.is_active ? "good" : "neutral"}>
-                      {b.is_active ? "সক্রিয়" : "বন্ধ"}
-                    </Pill>
-                  </td>
-                  <td>
-                    <Link href={`/admin/buildings/${b.id}`} className={p.ghost}>
-                      খুলুন
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className={s.buildingGrid}>
+            {buildings.data.map((b) => (
+              <article key={b.id} className={s.buildingCard}>
+                <header className={s.buildingHead}>
+                  <div>
+                    <h3 className={s.buildingName}>{b.name}</h3>
+                    <p className={p.itemMeta}>
+                      {[b.address, b.area].filter(Boolean).join(" · ")}
+                      {b.landmark ? ` (${b.landmark})` : ""}
+                    </p>
+                  </div>
+                  <Pill tone={b.is_active ? "good" : "neutral"}>
+                    {b.is_active ? "সক্রিয়" : "বন্ধ"}
+                  </Pill>
+                </header>
+                <dl className={s.stats}>
+                  <div>
+                    <dt>তলা</dt>
+                    <dd>{b.total_floors ? toBn(b.total_floors) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>ফ্ল্যাট</dt>
+                    <dd>{toBn(b.flat_count ?? 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>রুম</dt>
+                    <dd>{toBn(b.room_count ?? 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>সিট</dt>
+                    <dd>{toBn(b.seat_count ?? 0)}</dd>
+                  </div>
+                </dl>
+                <div className={s.actions}>
+                  <Link href={`/admin/buildings/${b.id}`} className={p.button}>
+                    ফ্ল্যাট ও রুম ম্যানেজ করুন
+                  </Link>
+                  <button
+                    type="button"
+                    className={p.ghost}
+                    onClick={() => setEditing(editing === b.id ? null : b.id)}
+                  >
+                    {editing === b.id ? "বন্ধ করুন" : "সম্পাদনা"}
+                  </button>
+                </div>
+                {editing === b.id && (
+                  <div className={s.editBox}>
+                    <BuildingForm
+                      amenities={amenities.data!}
+                      initial={b}
+                      onSaved={() => {
+                        void buildings.reload();
+                        setEditing(null);
+                      }}
+                    />
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
         )}
       </section>
     </div>

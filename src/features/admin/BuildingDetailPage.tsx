@@ -40,7 +40,7 @@ export function BuildingDetailPage({ id }: { id: number }) {
 
       <details className={p.panel}>
         <summary className={p.panelTitle} style={{ cursor: "pointer" }}>
-          বিল্ডিংয়ের তথ্য ও ছবি
+          বিল্ডিংয়ের নাম, তথ্য ও ছবি সম্পাদনা
         </summary>
         <BuildingForm
           amenities={amenities.data}

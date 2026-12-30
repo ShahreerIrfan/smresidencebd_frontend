@@ -37,6 +37,9 @@ export type Building = {
   description: string;
   amenities: number[];
   is_active: boolean;
+  flat_count?: number;
+  room_count?: number;
+  seat_count?: number;
 };
 
 export type Occupant = {
