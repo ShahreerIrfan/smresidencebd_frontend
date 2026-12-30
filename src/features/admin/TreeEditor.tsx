@@ -744,21 +744,27 @@ function FlatCard({
     <section className={s.flat}>
       <div className={s.flatHeader}>
         <div className={s.flatMeta}>
-          <button
-            type="button"
-            className={s.flatToggle}
-            aria-expanded={open}
-            onClick={() => setOpen((x) => !x)}
-          >
-            <ChevronDown
-              size={18}
-              aria-hidden
-              className={`${s.chev} ${open ? "" : s.chevShut}`}
-            />
+          {whole ? (
             <h3 className={s.flatTitle}>
               {name} <small>{toBn(flat.floor)} তলা</small>
             </h3>
-          </button>
+          ) : (
+            <button
+              type="button"
+              className={s.flatToggle}
+              aria-expanded={open}
+              onClick={() => setOpen((x) => !x)}
+            >
+              <ChevronDown
+                size={18}
+                aria-hidden
+                className={`${s.chev} ${open ? "" : s.chevShut}`}
+              />
+              <h3 className={s.flatTitle}>
+                {name} <small>{toBn(flat.floor)} তলা</small>
+              </h3>
+            </button>
+          )}
           <Pill tone="neutral">{info.title}</Pill>
           <span className={s.summary}>{summaryOf(flat)}</span>
           {whole && (
@@ -903,7 +909,7 @@ function FlatCard({
           <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
         </div>
       )}
-      {open && (
+      {!whole && open && (
         <div className={s.flatBody}>
           {!whole && flat.rooms.length === 0 && (
             <p className={p.muted}>
