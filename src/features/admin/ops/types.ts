@@ -145,3 +145,28 @@ export type MealHostel = {
   seat_count: number;
   occupied_seats: number;
 };
+
+export type MealMember = {
+  id: number;
+  name: string;
+  mobile: string | null;
+  seat_label: string;
+};
+
+export type MealSheet = {
+  hostel: {
+    id: number;
+    hostel_name: string;
+    unit_number: string;
+    block: string;
+    floor: number;
+    building_id: number;
+    building_name: string;
+    area: string;
+  };
+  month: string;
+  meal_price: string;
+  members: MealMember[];
+  dates: string[];
+  entries: Record<string, Record<string, number>>;
+};

@@ -26,6 +26,9 @@ export function MealManagementPage() {
   if (hostels.error) return <LoadError onRetry={() => void hostels.reload()} />;
   if (!hostels.data) return <Loading />;
 
+  const totalSeats = hostels.data.reduce((n, h) => n + h.seat_count, 0);
+  const totalOccupied = hostels.data.reduce((n, h) => n + h.occupied_seats, 0);
+
   const query = q.trim().toLowerCase();
   const filtered = hostels.data.filter((h) => {
     if (buildingId && String(h.building_id) !== buildingId) return false;
@@ -39,14 +42,27 @@ export function MealManagementPage() {
 
   return (
     <div className={p.stack}>
+      <div className={s.kpiGrid}>
+        <div className={s.kpiCard}>
+          <span className={s.kpiLabel}>মোট হোস্টেল</span>
+          <strong className={s.kpiValue}>{toBn(hostels.data.length)}</strong>
+        </div>
+        <div className={s.kpiCard}>
+          <span className={s.kpiLabel}>মোট সিট</span>
+          <strong className={s.kpiValue}>{toBn(totalSeats)}</strong>
+        </div>
+        <div className={s.kpiCard}>
+          <span className={s.kpiLabel}>বর্তমান আবাসিক (মিল মেম্বার)</span>
+          <strong className={s.kpiValue}>{toBn(totalOccupied)}</strong>
+        </div>
+      </div>
+
       <div className={s.toolbar}>
         <div className={s.toolbarHead}>
           <div>
-            <h2 className={p.panelTitle}>
-              সব হোস্টেল ({toBn(hostels.data.length)}টি)
-            </h2>
+            <h2 className={p.panelTitle}>হোস্টেল ও মিল ম্যানেজমেন্ট</h2>
             <p className={p.muted}>
-              মিল সিস্টেমের অধীনে থাকা সব হোস্টেল ফ্ল্যাটের তালিকা।
+              প্রতিটি হোস্টেলের মাসিক মিল শিট ও প্রতি মিলের দাম পরিচালনা করুন।
             </p>
           </div>
         </div>
@@ -95,22 +111,45 @@ export function MealManagementPage() {
           {filtered.map((h) => {
             const title = h.hostel_name || `ফ্ল্যাট ${h.unit_number}`;
             const freeSeats = Math.max(0, h.seat_count - h.occupied_seats);
+            const pct =
+              h.seat_count > 0
+                ? Math.round((h.occupied_seats / h.seat_count) * 100)
+                : 0;
             return (
-              <article key={h.id} className={s.card}>
+              <article key={h.id} className={s.hostelCard}>
                 <div className={s.cardHead}>
-                  <div>
-                    <h3 className={s.cardTitle}>
-                      <Utensils size={17} aria-hidden /> {title}
-                    </h3>
-                    <p className={p.muted}>
-                      <Building2 size={14} aria-hidden /> {h.building_name}
-                      {h.block ? ` · ব্লক ${h.block}` : ""} · ফ্ল্যাট{" "}
-                      {h.unit_number} · {toBn(h.floor)} তলা
-                    </p>
+                  <div className={s.hostelTitleWrap}>
+                    <span className={s.hostelIcon}>
+                      <Utensils size={18} aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className={s.hostelTitle}>{title}</h3>
+                      <p className={s.hostelSub}>
+                        <Building2 size={13} aria-hidden /> {h.building_name}
+                        {h.block ? ` · ব্লক ${h.block}` : ""} · ফ্ল্যাট{" "}
+                        {h.unit_number} · {toBn(h.floor)} তলা
+                      </p>
+                    </div>
                   </div>
                   <Pill tone={h.status === "AVAILABLE" ? "good" : "bad"}>
                     {h.status === "AVAILABLE" ? "চালু" : "রক্ষণাবেক্ষণ"}
                   </Pill>
+                </div>
+
+                <div className={s.occupancyWrap}>
+                  <div className={s.occupancyText}>
+                    <span>
+                      আবাসিক: <b>{toBn(h.occupied_seats)}</b> /{" "}
+                      {toBn(h.seat_count)} সিট
+                    </span>
+                    <span>{toBn(pct)}% পূর্ণ</span>
+                  </div>
+                  <div className={s.occupancyBar}>
+                    <div
+                      className={s.occupancyFill}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
                 </div>
 
                 <dl className={s.cardStats}>
@@ -123,19 +162,24 @@ export function MealManagementPage() {
                     <dd>{toBn(h.seat_count)}</dd>
                   </div>
                   <div>
-                    <dt>বুকড / খালি</dt>
-                    <dd>
-                      {toBn(h.occupied_seats)} / {toBn(freeSeats)}
-                    </dd>
+                    <dt>খালি সিট</dt>
+                    <dd>{toBn(freeSeats)}</dd>
                   </div>
                 </dl>
 
-                <div className={s.actions}>
+                <div className={s.hostelActions}>
+                  <Link
+                    href={`/admin/meal-management/${h.id}`}
+                    className={p.button}
+                  >
+                    <Utensils size={15} aria-hidden />
+                    মিল ম্যানেজ করুন
+                  </Link>
                   <Link
                     href={`/admin/buildings/${h.building_id}`}
                     className={s.editButton}
                   >
-                    বিল্ডিংয়ে দেখুন →
+                    বিল্ডিং দেখুন
                   </Link>
                 </div>
               </article>

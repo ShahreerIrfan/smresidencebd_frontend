@@ -1076,3 +1076,207 @@
   color: var(--deep-green);
   text-align: right;
 }
+
+/* --- Enhanced Meal Management hostel cards & Excel-style meal sheet --- */
+.hostelCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(13, 36, 25, 0.1);
+  box-shadow: 0 4px 16px rgba(13, 36, 25, 0.05);
+}
+
+.hostelTitleWrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hostelIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #e6f3eb;
+  color: #155c3e;
+  flex-shrink: 0;
+}
+
+.hostelTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--deep-green);
+}
+
+.hostelSub {
+  margin: 3px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #4a5a51;
+}
+
+.occupancyWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.occupancyText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4a5a51;
+}
+
+.occupancyText b {
+  color: var(--deep-green);
+}
+
+.occupancyBar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(13, 36, 25, 0.08);
+  overflow: hidden;
+}
+
+.occupancyFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #14533c 0%, #238a5e 100%);
+}
+
+.hostelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.mealControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.monthNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mealPriceForm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mealSheetWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #166544;
+  border-radius: 10px;
+}
+
+.mealTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: #fff;
+}
+
+.mealTable th,
+.mealTable td {
+  border: 1px solid #b7d7c5;
+  text-align: center;
+  min-width: 92px;
+}
+
+.mealTable thead th {
+  padding: 10px 8px;
+  background: #105036;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mealSeatSub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mealDateCol {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 118px !important;
+  padding: 6px 10px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--deep-green);
+  white-space: nowrap;
+}
+
+.mealTable thead .mealDateCol {
+  background: #0d402b;
+  color: #fff;
+  z-index: 3;
+}
+
+.mealCellInput {
+  width: 100%;
+  height: 34px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+  color: var(--deep-green);
+  box-sizing: border-box;
+}
+
+.mealCellInput:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  background: #fff;
+}
+
+.mealVal0 {
+  color: #8a968f;
+  background: #f8faf8;
+}
+
+.mealVal1 {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.mealVal2 {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+.mealVal3 {
+  background: #34d399;
+  color: #022c22;
+}
+
+.mealSummaryRow td {
+  padding: 9px 8px;
+  background: #eef6f1;
+  font-weight: 700;
+  color: var(--deep-green);
+}
