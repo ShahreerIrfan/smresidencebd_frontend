@@ -13,9 +13,11 @@ import { formatDate, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
 import p from "../dashboard/pages/pages.module.css";
 import { Field, Pill } from "../dashboard/pages/Ui";
-import { errorText, orNull } from "./adminApi";
+import { errorText, orNull, useApi } from "./adminApi";
 import s from "./admin.module.css";
+import { CustomerSelect } from "./CustomerSelect";
 import { PhotosPanel } from "./PhotosPanel";
+import type { Resident } from "./ops/types";
 import {
   flatTypeInfo,
   type FlatType,
@@ -28,6 +30,11 @@ import {
 } from "./types";
 
 type Act = (fn: () => Promise<unknown>) => Promise<boolean>;
+type AssignCustomer = (
+  kind: "seat" | "room" | "flat",
+  id: number,
+  residentId: number,
+) => Promise<boolean>;
 
 /** Rent box that saves when it loses focus and the value changed. */
 function RentInput({
@@ -330,7 +337,17 @@ function summaryOf(flat: TreeFlat): string {
   return `${toBn(rooms.length)}টি রুম · ${toBn(seats.length)}টি সিট · ${toBn(free)}টি খালি`;
 }
 
-function SeatRow({ seat, act }: { seat: TreeSeat; act: Act }) {
+function SeatRow({
+  seat,
+  act,
+  customers,
+  onAssign,
+}: {
+  seat: TreeSeat;
+  act: Act;
+  customers: Resident[];
+  onAssign: AssignCustomer;
+}) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/seats/${seat.id}/`, body));
   const [editing, setEditing] = useState(false);
@@ -365,6 +382,13 @@ function SeatRow({ seat, act }: { seat: TreeSeat; act: Act }) {
           path={`/admin/seats/${seat.id}/`}
           act={act}
         />
+        {!seat.occupant && seat.available && (
+          <CustomerSelect
+            customers={customers}
+            label={`সিট ${seat.seat_number}-এ কাস্টমার যোগ করুন`}
+            onSelect={(c) => onAssign("seat", seat.id, c.id)}
+          />
+        )}
       </div>
       {editing && (
         <EditForm
@@ -383,10 +407,14 @@ function RoomBlock({
   room,
   type,
   act,
+  customers,
+  onAssign,
 }: {
   room: TreeRoom;
   type: FlatType;
   act: Act;
+  customers: Resident[];
+  onAssign: AssignCustomer;
 }) {
   const hostel = type === "HOSTEL";
   const [editing, setEditing] = useState(false);
@@ -405,6 +433,13 @@ function RoomBlock({
             rentable={room.whole_rent !== null}
             hostel={hostel}
           />
+          {!hostel && !room.occupant && room.available && (
+            <CustomerSelect
+              customers={customers}
+              label={`রুম ${room.room_number}-এ কাস্টমার যোগ করুন`}
+              onSelect={(c) => onAssign("room", room.id, c.id)}
+            />
+          )}
         </div>
         <div className={s.flatActions}>
           {!hostel && (
@@ -454,7 +489,13 @@ function RoomBlock({
       {hostel && (
         <div className={s.seats}>
           {room.seats.map((seat) => (
-            <SeatRow key={seat.id} seat={seat} act={act} />
+            <SeatRow
+              key={seat.id}
+              seat={seat}
+              act={act}
+              customers={customers}
+              onAssign={onAssign}
+            />
           ))}
           <AddInline
             label="সিট"
@@ -478,7 +519,17 @@ function RoomBlock({
   );
 }
 
-function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
+function FlatCard({
+  flat,
+  act,
+  customers,
+  onAssign,
+}: {
+  flat: TreeFlat;
+  act: Act;
+  customers: Resident[];
+  onAssign: AssignCustomer;
+}) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/flats/${flat.id}/`, body));
   const name = `ফ্ল্যাট ${flat.unit_number}`;
@@ -515,6 +566,13 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
               available={flat.available}
               status={flat.status}
               rentable
+            />
+          )}
+          {whole && !flat.occupant && flat.available && (
+            <CustomerSelect
+              customers={customers}
+              label={`${name}-এ কাস্টমার যোগ করুন`}
+              onSelect={(c) => onAssign("flat", flat.id, c.id)}
             />
           )}
         </div>
@@ -618,6 +676,8 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
               room={room}
               type={flat.flat_type}
               act={act}
+              customers={customers}
+              onAssign={onAssign}
             />
           ))}
           {!whole && (
@@ -874,12 +934,17 @@ export function TreeEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState<FlatType | "ALL">("ALL");
+  const residents = useApi<{ results: Resident[] }>(
+    "/admin/residents/?page_size=100",
+  );
+  const customers = residents.data?.results ?? [];
 
   const act: Act = async (fn) => {
     setMessage(null);
     try {
       await fn();
       await onChanged();
+      void residents.reload();
       return true;
     } catch (err) {
       setMessage(errorText(err));
@@ -887,6 +952,14 @@ export function TreeEditor({
       return false;
     }
   };
+
+  const assignCustomer: AssignCustomer = (kind, id, residentId) =>
+    act(() =>
+      api.post("/admin/tenancies/", {
+        resident: residentId,
+        target: { kind, id },
+      }),
+    );
 
   const totalSeats = tree.flats.reduce(
     (n, f) => n + f.rooms.reduce((m, r) => m + r.seats.length, 0),
@@ -970,7 +1043,13 @@ export function TreeEditor({
         <p className={p.empty}>আপনার ফিল্টারের সাথে কোনো ফ্ল্যাট মেলেনি।</p>
       )}
       {filtered.map((flat) => (
-        <FlatCard key={flat.id} flat={flat} act={act} />
+        <FlatCard
+          key={flat.id}
+          flat={flat}
+          act={act}
+          customers={customers}
+          onAssign={assignCustomer}
+        />
       ))}
     </div>
   );
