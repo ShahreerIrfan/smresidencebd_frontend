@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toBn } from "@/lib/format";
@@ -77,7 +78,7 @@ export function BuildingsPage() {
                     {b.is_active ? "সক্রিয়" : "বন্ধ"}
                   </Pill>
                 </header>
-                <dl className={s.stats}>
+                <dl className={s.cardStats}>
                   <div>
                     <dt>তলা</dt>
                     <dd>{b.total_floors ? toBn(b.total_floors) : "—"}</dd>
@@ -101,10 +102,18 @@ export function BuildingsPage() {
                   </Link>
                   <button
                     type="button"
-                    className={p.ghost}
+                    className={`${p.ghost} ${s.iconBtn}`}
                     onClick={() => setEditing(editing === b.id ? null : b.id)}
                   >
-                    {editing === b.id ? "বন্ধ করুন" : "সম্পাদনা"}
+                    {editing === b.id ? (
+                      <>
+                        <X size={16} aria-hidden /> বন্ধ করুন
+                      </>
+                    ) : (
+                      <>
+                        <Pencil size={16} aria-hidden /> এডিট
+                      </>
+                    )}
                   </button>
                 </div>
                 {editing === b.id && (

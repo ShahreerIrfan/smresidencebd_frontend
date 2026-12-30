@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, Pencil } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { formatDate, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
@@ -193,38 +194,151 @@ function Del({ what, path, act }: { what: string; path: string; act: Act }) {
   );
 }
 
+type EditField = {
+  key: string;
+  label: string;
+  value: string;
+  options?: { value: string; label: string }[];
+  number?: boolean;
+  optional?: boolean;
+};
+
+function EditButton({ onClick, open }: { onClick: () => void; open: boolean }) {
+  return (
+    <button
+      type="button"
+      className={s.editButton}
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <Pencil size={14} aria-hidden /> {open ? "বন্ধ করুন" : "এডিট"}
+    </button>
+  );
+}
+
+/** Inline edit form for names / numbers. */
+function EditForm({
+  fields,
+  onSave,
+  onClose,
+}: {
+  fields: EditField[];
+  onSave: (v: Record<string, string>) => Promise<boolean>;
+  onClose: () => void;
+}) {
+  const [vals, setVals] = useState(
+    Object.fromEntries(fields.map((f) => [f.key, f.value])),
+  );
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const ok = await onSave(vals);
+    setBusy(false);
+    if (ok) onClose();
+  }
+  return (
+    <form onSubmit={submit} className={s.editForm}>
+      {fields.map((f) => (
+        <Field key={f.key} label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
+          {f.options ? (
+            <select
+              value={vals[f.key]}
+              onChange={(e) =>
+                setVals((v) => ({ ...v, [f.key]: e.target.value }))
+              }
+            >
+              {f.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              value={vals[f.key]}
+              type={f.number ? "number" : "text"}
+              min={f.number ? 0 : undefined}
+              required={!f.optional}
+              onChange={(e) =>
+                setVals((v) => ({ ...v, [f.key]: e.target.value }))
+              }
+            />
+          )}
+        </Field>
+      ))}
+      <button className={p.button} disabled={busy}>
+        সংরক্ষণ করুন
+      </button>
+      <button type="button" className={p.ghost} onClick={onClose}>
+        বাতিল
+      </button>
+    </form>
+  );
+}
+
+function summaryOf(flat: TreeFlat): string {
+  if (flat.flat_type === "WHOLE")
+    return flat.occupant
+      ? "ভাড়ায় আছে"
+      : flat.available
+        ? "খালি"
+        : "ভাড়া দেওয়া যাচ্ছে না";
+  const rooms = flat.rooms;
+  if (flat.flat_type === "ROOMS") {
+    const free = rooms.filter((r) => r.available).length;
+    return `${toBn(rooms.length)}টি রুম · ${toBn(free)}টি খালি`;
+  }
+  const seats = rooms.flatMap((r) => r.seats);
+  const free = seats.filter((x) => x.available).length;
+  return `${toBn(rooms.length)}টি রুম · ${toBn(seats.length)}টি সিট · ${toBn(free)}টি খালি`;
+}
+
 function SeatRow({ seat, act }: { seat: TreeSeat; act: Act }) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/seats/${seat.id}/`, body));
+  const [editing, setEditing] = useState(false);
   return (
-    <div className={s.row}>
-      <span className={s.rowName}>সিট {seat.seat_number}</span>
-      <label className={s.rentLabel}>
-        ভাড়া ৳
-        <RentInput
-          key={seat.rent}
-          value={seat.rent}
-          label={`সিট ${seat.seat_number} এর ভাড়া`}
-          required
-          onSave={(v) => void patch({ rent: v })}
+    <div className={s.seatRow}>
+      <div className={s.row}>
+        <span className={s.rowName}>সিট {seat.seat_number}</span>
+        <label className={s.rentLabel}>
+          ভাড়া ৳
+          <RentInput
+            key={seat.rent}
+            value={seat.rent}
+            label={`সিট ${seat.seat_number} এর ভাড়া`}
+            required
+            onSave={(v) => void patch({ rent: v })}
+          />
+        </label>
+        <StatusSelect
+          value={seat.status}
+          label={`সিট ${seat.seat_number} এর অবস্থা`}
+          onChange={(v) => void patch({ status: v })}
         />
-      </label>
-      <StatusSelect
-        value={seat.status}
-        label={`সিট ${seat.seat_number} এর অবস্থা`}
-        onChange={(v) => void patch({ status: v })}
-      />
-      <StatePill
-        occupant={seat.occupant}
-        available={seat.available}
-        status={seat.status}
-        rentable
-      />
-      <Del
-        what={`সিট ${seat.seat_number}`}
-        path={`/admin/seats/${seat.id}/`}
-        act={act}
-      />
+        <StatePill
+          occupant={seat.occupant}
+          available={seat.available}
+          status={seat.status}
+          rentable
+        />
+        <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
+        <Del
+          what={`সিট ${seat.seat_number}`}
+          path={`/admin/seats/${seat.id}/`}
+          act={act}
+        />
+      </div>
+      {editing && (
+        <EditForm
+          fields={[
+            { key: "seat_number", label: "সিট নম্বর", value: seat.seat_number },
+          ]}
+          onClose={() => setEditing(false)}
+          onSave={(v) => patch({ seat_number: v.seat_number.trim() })}
+        />
+      )}
     </div>
   );
 }
@@ -239,6 +353,7 @@ function RoomBlock({
   act: Act;
 }) {
   const hostel = type === "HOSTEL";
+  const [editing, setEditing] = useState(false);
   const patch = (body: object) =>
     act(() => api.patch(`/admin/rooms/${room.id}/`, body));
   return (
@@ -270,34 +385,44 @@ function RoomBlock({
           hostel={hostel}
         />
         <Photos owner={{ kind: "room", id: room.id }} />
+        <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
         <Del
           what={`রুম ${room.room_number}`}
           path={`/admin/rooms/${room.id}/`}
           act={act}
         />
       </div>
-      {hostel && (
-      <div className={s.seats}>
-        {room.seats.map((seat) => (
-          <SeatRow key={seat.id} seat={seat} act={act} />
-        ))}
-        <AddInline
-          label="সিট"
+      {editing && (
+        <EditForm
           fields={[
-            { key: "seat_number", label: "সিট নম্বর" },
-            { key: "rent", label: "ভাড়া (৳)", money: true },
+            { key: "room_number", label: "রুম নম্বর", value: room.room_number },
           ]}
-          onAdd={(v) =>
-            act(() =>
-              api.post("/admin/seats/", {
-                room: room.id,
-                seat_number: v.seat_number.trim(),
-                rent: v.rent,
-              }),
-            )
-          }
+          onClose={() => setEditing(false)}
+          onSave={(v) => patch({ room_number: v.room_number.trim() })}
         />
-      </div>
+      )}
+      {hostel && (
+        <div className={s.seats}>
+          {room.seats.map((seat) => (
+            <SeatRow key={seat.id} seat={seat} act={act} />
+          ))}
+          <AddInline
+            label="সিট"
+            fields={[
+              { key: "seat_number", label: "সিট নম্বর" },
+              { key: "rent", label: "ভাড়া (৳)", money: true },
+            ]}
+            onAdd={(v) =>
+              act(() =>
+                api.post("/admin/seats/", {
+                  room: room.id,
+                  seat_number: v.seat_number.trim(),
+                  rent: v.rent,
+                }),
+              )
+            }
+          />
+        </div>
       )}
     </div>
   );
@@ -309,13 +434,28 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
   const name = `ফ্ল্যাট ${flat.block ? `${flat.block}-` : ""}${flat.unit_number}`;
   const info = flatTypeInfo[flat.flat_type];
   const whole = flat.flat_type === "WHOLE";
+  const [open, setOpen] = useState(true);
+  const [editing, setEditing] = useState(false);
   return (
     <section className={s.flat}>
       <div className={s.row}>
-        <h3 className={s.flatTitle}>
-          {name} <small>{toBn(flat.floor)} তলা</small>
-        </h3>
+        <button
+          type="button"
+          className={s.flatToggle}
+          aria-expanded={open}
+          onClick={() => setOpen((x) => !x)}
+        >
+          <ChevronDown
+            size={20}
+            aria-hidden
+            className={`${s.chev} ${open ? "" : s.chevShut}`}
+          />
+          <h3 className={s.flatTitle}>
+            {name} <small>{toBn(flat.floor)} তলা</small>
+          </h3>
+        </button>
         <Pill tone="neutral">{info.title}</Pill>
+        <span className={s.summary}>{summaryOf(flat)}</span>
         {whole && (
           <label className={s.rentLabel}>
             ফ্ল্যাটের ভাড়া ৳
@@ -342,41 +482,97 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
           />
         )}
         <Photos owner={{ kind: "flat", id: flat.id }} />
+        <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
         <Del what={name} path={`/admin/flats/${flat.id}/`} act={act} />
       </div>
-      {!whole && flat.rooms.length === 0 && (
-        <p className={p.muted}>
-          এখন &quot;+ রুম&quot; চেপে প্রথম রুমটি যোগ করুন
-          {flat.flat_type === "HOSTEL" ? ", তারপর রুমের ভেতরে সিট।" : "।"}
-        </p>
-      )}
-      {flat.rooms.map((room) => (
-        <RoomBlock key={room.id} room={room} type={flat.flat_type} act={act} />
-      ))}
-      {!whole && (
-        <AddInline
-          label="রুম"
-          fields={
-            flat.flat_type === "ROOMS"
+      {editing && (
+        <EditForm
+          fields={[
+            {
+              key: "unit_number",
+              label: "ফ্ল্যাট নম্বর",
+              value: flat.unit_number,
+            },
+            {
+              key: "floor",
+              label: "তলা",
+              value: String(flat.floor),
+              number: true,
+            },
+            { key: "block", label: "ব্লক", value: flat.block, optional: true },
+            ...(flat.rooms.length === 0
               ? [
-                  { key: "room_number", label: "রুম নম্বর" },
-                  { key: "whole_rent", label: "রুমের ভাড়া (৳)", money: true },
+                  {
+                    key: "flat_type",
+                    label: "ধরন",
+                    value: flat.flat_type,
+                    options: (Object.keys(flatTypeInfo) as FlatType[]).map(
+                      (k) => ({
+                        value: k,
+                        label: flatTypeInfo[k].title,
+                      }),
+                    ),
+                  },
                 ]
-              : [{ key: "room_number", label: "রুম নম্বর" }]
-          }
-          onAdd={(v) =>
-            act(() =>
-              api.post("/admin/rooms/", {
-                unit: flat.id,
-                room_number: v.room_number.trim(),
-                whole_rent:
-                  flat.flat_type === "ROOMS"
-                    ? orNull(v.whole_rent ?? "")
-                    : null,
-              }),
-            )
+              : []),
+          ]}
+          onClose={() => setEditing(false)}
+          onSave={(v) =>
+            patch({
+              unit_number: v.unit_number.trim(),
+              floor: Number(v.floor) || 0,
+              block: (v.block ?? "").trim(),
+              ...(v.flat_type ? { flat_type: v.flat_type } : {}),
+            })
           }
         />
+      )}
+      {open && (
+        <div className={s.flatBody}>
+          {!whole && flat.rooms.length === 0 && (
+            <p className={p.muted}>
+              এখন &quot;+ রুম&quot; চেপে প্রথম রুমটি যোগ করুন
+              {flat.flat_type === "HOSTEL" ? ", তারপর রুমের ভেতরে সিট।" : "।"}
+            </p>
+          )}
+          {flat.rooms.map((room) => (
+            <RoomBlock
+              key={room.id}
+              room={room}
+              type={flat.flat_type}
+              act={act}
+            />
+          ))}
+          {!whole && (
+            <AddInline
+              label="রুম"
+              fields={
+                flat.flat_type === "ROOMS"
+                  ? [
+                      { key: "room_number", label: "রুম নম্বর" },
+                      {
+                        key: "whole_rent",
+                        label: "রুমের ভাড়া (৳)",
+                        money: true,
+                      },
+                    ]
+                  : [{ key: "room_number", label: "রুম নম্বর" }]
+              }
+              onAdd={(v) =>
+                act(() =>
+                  api.post("/admin/rooms/", {
+                    unit: flat.id,
+                    room_number: v.room_number.trim(),
+                    whole_rent:
+                      flat.flat_type === "ROOMS"
+                        ? orNull(v.whole_rent ?? "")
+                        : null,
+                  }),
+                )
+              }
+            />
+          )}
+        </div>
       )}
     </section>
   );
@@ -572,6 +768,7 @@ export function TreeEditor({
   onChanged: () => Promise<unknown> | void;
 }): ReactNode {
   const [message, setMessage] = useState<string | null>(null);
+  const [q, setQ] = useState("");
 
   const act: Act = async (fn) => {
     setMessage(null);
@@ -598,9 +795,7 @@ export function TreeEditor({
           ফ্ল্যাট ({toBn(tree.flats.length)}টি ফ্ল্যাট, {toBn(totalSeats)}
           টি সিট)
         </h2>
-        <p className={p.muted}>
-          ভাড়ার ঘরে লিখে বাইরে ক্লিক করলেই সংরক্ষণ হয়।
-        </p>
+        <p className={p.muted}>ভাড়ার ঘরে লিখে বাইরে ক্লিক করলেই সংরক্ষণ হয়।</p>
       </div>
       {message && (
         <p className={p.formError} role="alert">
@@ -610,13 +805,29 @@ export function TreeEditor({
       <AddFlat buildingId={buildingId} act={act} />
       {tree.flats.length === 0 && (
         <p className={p.empty}>
-          এই বিল্ডিংয়ে এখনো কোনো ফ্ল্যাট নেই। উপরের বোতাম চেপে প্রথম ফ্ল্যাটটি
-          যোগ করুন।
+          এই বিল্ডিংয়ে এখনো কোনো ফ্ল্যাট নেই। উপরের বোতাম চেপে প্রথম ফ্ল্যাটটি যোগ
+          করুন।
         </p>
       )}
-      {tree.flats.map((flat) => (
-        <FlatCard key={flat.id} flat={flat} act={act} />
-      ))}
+      {tree.flats.length > 3 && (
+        <input
+          className={s.search}
+          type="search"
+          placeholder="ফ্ল্যাট নম্বর খুঁজুন…"
+          aria-label="ফ্ল্যাট খুঁজুন"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      )}
+      {tree.flats
+        .filter((f) =>
+          `${f.block}${f.unit_number}`
+            .toLowerCase()
+            .includes(q.trim().toLowerCase()),
+        )
+        .map((flat) => (
+          <FlatCard key={flat.id} flat={flat} act={act} />
+        ))}
     </div>
   );
 }
