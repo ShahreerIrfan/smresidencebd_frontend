@@ -441,19 +441,38 @@
   flex-direction: column;
   gap: 4px;
 }
-.editForm {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  align-items: end;
-  gap: 12px;
+.editForm,
+.editPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   margin-top: 12px;
-  padding: 14px;
+  padding: 16px;
   border: 1px dashed rgba(13, 36, 25, 0.3);
   border-radius: 12px;
   background: #fffdf6;
 }
-.editForm textarea {
-  min-height: 84px;
+.editFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+.editWide {
+  grid-column: 1 / -1;
+}
+.editFields input,
+.editFields select,
+.editFields textarea {
+  box-sizing: border-box;
+}
+.editFields textarea {
+  min-height: 96px;
+}
+.editActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .seatRow {
   padding: 8px 12px;

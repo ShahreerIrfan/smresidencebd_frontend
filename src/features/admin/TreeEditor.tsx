@@ -240,48 +240,54 @@ function EditForm({
   }
   return (
     <form onSubmit={submit} className={s.editForm}>
-      {fields.map((f) => (
-        <Field key={f.key} label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
-          {f.options ? (
-            <select
-              value={vals[f.key]}
-              onChange={(e) =>
-                setVals((v) => ({ ...v, [f.key]: e.target.value }))
-              }
-            >
-              {f.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          ) : f.multiline ? (
-            <textarea
-              rows={3}
-              value={vals[f.key]}
-              onChange={(e) =>
-                setVals((v) => ({ ...v, [f.key]: e.target.value }))
-              }
-            />
-          ) : (
-            <input
-              value={vals[f.key]}
-              type={f.number ? "number" : "text"}
-              min={f.number ? 0 : undefined}
-              required={!f.optional}
-              onChange={(e) =>
-                setVals((v) => ({ ...v, [f.key]: e.target.value }))
-              }
-            />
-          )}
-        </Field>
-      ))}
-      <button className={p.button} disabled={busy}>
-        সংরক্ষণ করুন
-      </button>
-      <button type="button" className={p.ghost} onClick={onClose}>
-        বাতিল
-      </button>
+      <div className={s.editFields}>
+        {fields.map((f) => (
+          <div key={f.key} className={f.multiline ? s.editWide : undefined}>
+            <Field label={f.label + (f.optional ? " (ঐচ্ছিক)" : "")}>
+              {f.options ? (
+                <select
+                  value={vals[f.key]}
+                  onChange={(e) =>
+                    setVals((v) => ({ ...v, [f.key]: e.target.value }))
+                  }
+                >
+                  {f.options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              ) : f.multiline ? (
+                <textarea
+                  rows={3}
+                  value={vals[f.key]}
+                  onChange={(e) =>
+                    setVals((v) => ({ ...v, [f.key]: e.target.value }))
+                  }
+                />
+              ) : (
+                <input
+                  value={vals[f.key]}
+                  type={f.number ? "number" : "text"}
+                  min={f.number ? 0 : undefined}
+                  required={!f.optional}
+                  onChange={(e) =>
+                    setVals((v) => ({ ...v, [f.key]: e.target.value }))
+                  }
+                />
+              )}
+            </Field>
+          </div>
+        ))}
+      </div>
+      <div className={s.editActions}>
+        <button className={p.button} disabled={busy}>
+          সংরক্ষণ করুন
+        </button>
+        <button type="button" className={p.ghost} onClick={onClose}>
+          বাতিল
+        </button>
+      </div>
     </form>
   );
 }
@@ -543,7 +549,7 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
         />
       )}
       {editing && (
-        <div className={s.editForm}>
+        <div className={s.editPanel}>
           <strong>ফ্ল্যাটের ছবি</strong>
           <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
         </div>
