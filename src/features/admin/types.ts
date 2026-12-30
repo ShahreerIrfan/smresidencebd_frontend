@@ -68,6 +68,12 @@ export type TreeRoom = {
   room_number: string;
   whole_rent: string | null;
   status: Status;
+  size_sqft: number | null;
+  attached_bath: boolean;
+  balcony: boolean;
+  ac: boolean;
+  furnishing: "NONE" | "SEMI" | "FULL";
+  description: string;
   occupant: Occupant;
   available: boolean;
   seats: TreeSeat[];
@@ -82,6 +88,11 @@ export type TreeFlat = {
   flat_type: FlatType;
   whole_rent: string | null;
   status: Status;
+  size_sqft: number | null;
+  bedrooms: number;
+  bathrooms: number;
+  balconies: number;
+  furnishing: "NONE" | "SEMI" | "FULL";
   occupant: Occupant;
   available: boolean;
   rooms: TreeRoom[];

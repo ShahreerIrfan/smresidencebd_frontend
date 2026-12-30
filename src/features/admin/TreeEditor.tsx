@@ -571,9 +571,70 @@ function RoomBlock({
         <EditForm
           fields={[
             { key: "room_number", label: "রুম নম্বর", value: room.room_number },
+            {
+              key: "size_sqft",
+              label: "আয়তন (বর্গফুট)",
+              value: room.size_sqft !== null ? String(room.size_sqft) : "",
+              number: true,
+              optional: true,
+            },
+            {
+              key: "attached_bath",
+              label: "সংযুক্ত বাথরুম",
+              value: String(room.attached_bath),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "balcony",
+              label: "বারান্দা",
+              value: String(room.balcony),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "ac",
+              label: "এসি",
+              value: String(room.ac),
+              options: [
+                { value: "false", label: "নেই" },
+                { value: "true", label: "আছে" },
+              ],
+            },
+            {
+              key: "furnishing",
+              label: "আসবাব",
+              value: room.furnishing,
+              options: [
+                { value: "NONE", label: "আসবাব ছাড়া" },
+                { value: "SEMI", label: "আংশিক আসবাবসহ" },
+                { value: "FULL", label: "সম্পূর্ণ আসবাবসহ" },
+              ],
+            },
+            {
+              key: "description",
+              label: "বিবরণ",
+              value: room.description,
+              multiline: true,
+              optional: true,
+            },
           ]}
           onClose={() => setEditing(false)}
-          onSave={(v) => patch({ room_number: v.room_number.trim() })}
+          onSave={(v) =>
+            patch({
+              room_number: v.room_number.trim(),
+              size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
+              attached_bath: v.attached_bath === "true",
+              balcony: v.balcony === "true",
+              ac: v.ac === "true",
+              furnishing: v.furnishing,
+              description: (v.description ?? "").trim(),
+            })
+          }
         />
       )}
       {hostel && (
@@ -769,6 +830,41 @@ function FlatCard({
               value: String(flat.floor),
               number: true,
             },
+            {
+              key: "size_sqft",
+              label: "আয়তন (বর্গফুট)",
+              value: flat.size_sqft !== null ? String(flat.size_sqft) : "",
+              number: true,
+              optional: true,
+            },
+            {
+              key: "bedrooms",
+              label: "বেডরুম",
+              value: String(flat.bedrooms),
+              number: true,
+            },
+            {
+              key: "bathrooms",
+              label: "বাথরুম",
+              value: String(flat.bathrooms),
+              number: true,
+            },
+            {
+              key: "balconies",
+              label: "বারান্দা",
+              value: String(flat.balconies),
+              number: true,
+            },
+            {
+              key: "furnishing",
+              label: "আসবাব",
+              value: flat.furnishing,
+              options: [
+                { value: "NONE", label: "আসবাব ছাড়া" },
+                { value: "SEMI", label: "আংশিক আসবাবসহ" },
+                { value: "FULL", label: "সম্পূর্ণ আসবাবসহ" },
+              ],
+            },
             ...(flat.rooms.length === 0
               ? [
                   {
@@ -790,6 +886,11 @@ function FlatCard({
             patch({
               unit_number: v.unit_number.trim(),
               floor: Number(v.floor) || 0,
+              size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
+              bedrooms: Number(v.bedrooms) || 0,
+              bathrooms: Number(v.bathrooms) || 0,
+              balconies: Number(v.balconies) || 0,
+              furnishing: v.furnishing,
               description: (v.description ?? "").trim(),
               ...(v.flat_type ? { flat_type: v.flat_type } : {}),
             })
@@ -823,18 +924,62 @@ function FlatCard({
           {!whole && (
             <AddInline
               label="রুম"
-              fields={
-                flat.flat_type === "ROOMS"
+              fields={[
+                { key: "room_number", label: "রুম নম্বর" },
+                ...(flat.flat_type === "ROOMS"
                   ? [
-                      { key: "room_number", label: "রুম নম্বর" },
                       {
                         key: "whole_rent",
                         label: "রুমের ভাড়া (৳)",
                         money: true,
                       },
                     ]
-                  : [{ key: "room_number", label: "রুম নম্বর" }]
-              }
+                  : []),
+                {
+                  key: "size_sqft",
+                  label: "আয়তন (বর্গফুট)",
+                  number: true,
+                  optional: true,
+                },
+                {
+                  key: "attached_bath",
+                  label: "সংযুক্ত বাথরুম",
+                  defaultValue: "false",
+                  options: [
+                    { value: "false", label: "নেই" },
+                    { value: "true", label: "আছে" },
+                  ],
+                },
+                {
+                  key: "balcony",
+                  label: "বারান্দা",
+                  defaultValue: "false",
+                  options: [
+                    { value: "false", label: "নেই" },
+                    { value: "true", label: "আছে" },
+                  ],
+                },
+                {
+                  key: "ac",
+                  label: "এসি",
+                  defaultValue: "false",
+                  options: [
+                    { value: "false", label: "নেই" },
+                    { value: "true", label: "আছে" },
+                  ],
+                },
+                {
+                  key: "furnishing",
+                  label: "আসবাব",
+                  defaultValue: "NONE",
+                  options: [
+                    { value: "NONE", label: "আসবাব ছাড়া" },
+                    { value: "SEMI", label: "আংশিক আসবাবসহ" },
+                    { value: "FULL", label: "সম্পূর্ণ আসবাবসহ" },
+                  ],
+                },
+                { key: "description", label: "বিবরণ", optional: true },
+              ]}
               onAdd={(v) =>
                 act(() =>
                   api.post("/admin/rooms/", {
@@ -844,6 +989,14 @@ function FlatCard({
                       flat.flat_type === "ROOMS"
                         ? orNull(v.whole_rent ?? "")
                         : null,
+                    size_sqft: v.size_sqft?.trim()
+                      ? Number(v.size_sqft)
+                      : null,
+                    attached_bath: v.attached_bath === "true",
+                    balcony: v.balcony === "true",
+                    ac: v.ac === "true",
+                    furnishing: v.furnishing || "NONE",
+                    description: (v.description ?? "").trim(),
                   }),
                 )
               }
@@ -863,6 +1016,11 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
     unit_number: "",
     description: "",
     floor: "1",
+    size_sqft: "",
+    bedrooms: "2",
+    bathrooms: "2",
+    balconies: "1",
+    furnishing: "NONE",
     whole_rent: "",
     rooms: "2",
     roomRent: "",
@@ -904,6 +1062,11 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
           floor: Number(v.floor) || 0,
           unit_number: v.unit_number.trim(),
           whole_rent: type === "WHOLE" ? orNull(v.whole_rent) : null,
+          size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
+          bedrooms: Number(v.bedrooms) || 0,
+          bathrooms: Number(v.bathrooms) || 0,
+          balconies: Number(v.balconies) || 0,
+          furnishing: v.furnishing,
           rooms: Array.from({ length: rooms }, (_, i) => ({
             room_number: String(i + 1),
             whole_rent: type === "ROOMS" ? orNull(v.roomRent) : null,
@@ -972,6 +1135,45 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
                 value={v.floor}
                 onChange={set("floor")}
               />
+            </Field>
+            <Field label="আয়তন (বর্গফুট, ঐচ্ছিক)">
+              <input
+                type="number"
+                min={1}
+                value={v.size_sqft}
+                onChange={set("size_sqft")}
+              />
+            </Field>
+            <Field label="বেডরুম">
+              <input
+                type="number"
+                min={0}
+                value={v.bedrooms}
+                onChange={set("bedrooms")}
+              />
+            </Field>
+            <Field label="বাথরুম">
+              <input
+                type="number"
+                min={0}
+                value={v.bathrooms}
+                onChange={set("bathrooms")}
+              />
+            </Field>
+            <Field label="বারান্দা">
+              <input
+                type="number"
+                min={0}
+                value={v.balconies}
+                onChange={set("balconies")}
+              />
+            </Field>
+            <Field label="আসবাব">
+              <select value={v.furnishing} onChange={set("furnishing")}>
+                <option value="NONE">আসবাব ছাড়া</option>
+                <option value="SEMI">আংশিক আসবাবসহ</option>
+                <option value="FULL">সম্পূর্ণ আসবাবসহ</option>
+              </select>
             </Field>
             <Field label="ফ্ল্যাটের ছবি (ঐচ্ছিক)">
               <input
