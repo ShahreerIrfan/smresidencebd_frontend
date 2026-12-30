@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronDown, Pencil } from "lucide-react";
+import {
+  ChevronDown,
+  Image as ImageIcon,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { formatDate, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
@@ -8,7 +15,7 @@ import p from "../dashboard/pages/pages.module.css";
 import { Field, Pill } from "../dashboard/pages/Ui";
 import { errorText, orNull } from "./adminApi";
 import s from "./admin.module.css";
-import { PhotosPanel, type PhotoOwner } from "./PhotosPanel";
+import { PhotosPanel } from "./PhotosPanel";
 import {
   flatTypeInfo,
   type FlatType,
@@ -171,19 +178,23 @@ function AddInline({
   );
 }
 
-function Photos({ owner }: { owner: PhotoOwner }) {
-  const [open, setOpen] = useState(false);
+function PhotosButton({
+  open,
+  onClick,
+}: {
+  open: boolean;
+  onClick: () => void;
+}) {
   return (
-    <>
-      <button
-        type="button"
-        className={s.linkButton}
-        onClick={() => setOpen((x) => !x)}
-      >
-        {open ? "ছবি বন্ধ করুন" : "ছবি"}
-      </button>
-      {open && <PhotosPanel owner={owner} />}
-    </>
+    <button
+      type="button"
+      className={`${s.photoBtn} ${open ? s.photoBtnOn : ""}`}
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <ImageIcon size={14} aria-hidden />
+      {open ? "ছবি বন্ধ" : "ছবি"}
+    </button>
   );
 }
 
@@ -191,13 +202,15 @@ function Del({ what, path, act }: { what: string; path: string; act: Act }) {
   return (
     <button
       type="button"
-      className={s.dangerButton}
+      className={s.iconDeleteBtn}
+      aria-label={`${what} মুছুন`}
+      title={`${what} মুছুন`}
       onClick={() => {
         if (confirm(`${what} মুছবেন? এটা ফেরানো যাবে না।`))
           void act(() => api.delete(path));
       }}
     >
-      মুছুন
+      <Trash2 size={15} aria-hidden />
     </button>
   );
 }
@@ -377,44 +390,58 @@ function RoomBlock({
 }) {
   const hostel = type === "HOSTEL";
   const [editing, setEditing] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const patch = (body: object) =>
     act(() => api.patch(`/admin/rooms/${room.id}/`, body));
   return (
     <div className={s.room}>
-      <div className={s.row}>
-        <strong className={s.rowName}>রুম {room.room_number}</strong>
-        {!hostel && (
-          <label className={s.rentLabel}>
-            রুমের ভাড়া ৳
-            <RentInput
-              key={room.whole_rent ?? "none"}
-              value={room.whole_rent}
-              label={`রুম ${room.room_number} এর ভাড়া`}
-              required
-              onSave={(v) => void patch({ whole_rent: v })}
-            />
-          </label>
-        )}
-        <StatusSelect
-          value={room.status}
-          label={`রুম ${room.room_number} এর অবস্থা`}
-          onChange={(v) => void patch({ status: v })}
-        />
-        <StatePill
-          occupant={room.occupant}
-          available={room.available}
-          status={room.status}
-          rentable={room.whole_rent !== null}
-          hostel={hostel}
-        />
-        <Photos owner={{ kind: "room", id: room.id }} />
-        <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
-        <Del
-          what={`রুম ${room.room_number}`}
-          path={`/admin/rooms/${room.id}/`}
-          act={act}
-        />
+      <div className={s.flatHeader}>
+        <div className={s.flatMeta}>
+          <strong className={s.rowName}>রুম {room.room_number}</strong>
+          <StatePill
+            occupant={room.occupant}
+            available={room.available}
+            status={room.status}
+            rentable={room.whole_rent !== null}
+            hostel={hostel}
+          />
+        </div>
+        <div className={s.flatActions}>
+          {!hostel && (
+            <label className={s.rentLabel}>
+              ভাড়া ৳
+              <RentInput
+                key={room.whole_rent ?? "none"}
+                value={room.whole_rent}
+                label={`রুম ${room.room_number} এর ভাড়া`}
+                required
+                onSave={(v) => void patch({ whole_rent: v })}
+              />
+            </label>
+          )}
+          <StatusSelect
+            value={room.status}
+            label={`রুম ${room.room_number} এর অবস্থা`}
+            onChange={(v) => void patch({ status: v })}
+          />
+          <PhotosButton
+            open={photosOpen}
+            onClick={() => setPhotosOpen((x) => !x)}
+          />
+          <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
+          <Del
+            what={`রুম ${room.room_number}`}
+            path={`/admin/rooms/${room.id}/`}
+            act={act}
+          />
+        </div>
       </div>
+      {photosOpen && (
+        <div className={s.editPanel}>
+          <strong>রুম {room.room_number} এর ছবি</strong>
+          <PhotosPanel owner={{ kind: "room", id: room.id }} />
+        </div>
+      )}
       {editing && (
         <EditForm
           fields={[
@@ -451,7 +478,15 @@ function RoomBlock({
   );
 }
 
-function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
+function FlatCard({
+  flat,
+  act,
+  forceOpen,
+}: {
+  flat: TreeFlat;
+  act: Act;
+  forceOpen?: boolean;
+}) {
   const patch = (body: object) =>
     act(() => api.patch(`/admin/flats/${flat.id}/`, body));
   const name = `ফ্ল্যাট ${flat.unit_number}`;
@@ -460,55 +495,70 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
   // Collapsed by default; a flat with nothing inside starts open so the next step is visible.
   const [open, setOpen] = useState(!whole && flat.rooms.length === 0);
   const [editing, setEditing] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
+  const isOpen = forceOpen !== undefined ? forceOpen : open;
   return (
     <section className={s.flat}>
-      <div className={s.row}>
-        <button
-          type="button"
-          className={s.flatToggle}
-          aria-expanded={open}
-          onClick={() => setOpen((x) => !x)}
-        >
-          <ChevronDown
-            size={20}
-            aria-hidden
-            className={`${s.chev} ${open ? "" : s.chevShut}`}
-          />
-          <h3 className={s.flatTitle}>
-            {name} <small>{toBn(flat.floor)} তলা</small>
-          </h3>
-        </button>
-        <Pill tone="neutral">{info.title}</Pill>
-        <span className={s.summary}>{summaryOf(flat)}</span>
-        {whole && (
-          <label className={s.rentLabel}>
-            ফ্ল্যাটের ভাড়া ৳
-            <RentInput
-              key={flat.whole_rent ?? "none"}
-              value={flat.whole_rent}
-              label={`${name} এর ভাড়া`}
-              required
-              onSave={(v) => void patch({ whole_rent: v })}
+      <div className={s.flatHeader}>
+        <div className={s.flatMeta}>
+          <button
+            type="button"
+            className={s.flatToggle}
+            aria-expanded={isOpen}
+            onClick={() => setOpen((x) => !x)}
+          >
+            <ChevronDown
+              size={18}
+              aria-hidden
+              className={`${s.chev} ${isOpen ? "" : s.chevShut}`}
             />
-          </label>
-        )}
-        <StatusSelect
-          value={flat.status}
-          label={`${name} এর অবস্থা`}
-          onChange={(v) => void patch({ status: v })}
-        />
-        {whole && (
-          <StatePill
-            occupant={flat.occupant}
-            available={flat.available}
-            status={flat.status}
-            rentable
+            <h3 className={s.flatTitle}>
+              {name} <small>{toBn(flat.floor)} তলা</small>
+            </h3>
+          </button>
+          <Pill tone="neutral">{info.title}</Pill>
+          <span className={s.summary}>{summaryOf(flat)}</span>
+          {whole && (
+            <StatePill
+              occupant={flat.occupant}
+              available={flat.available}
+              status={flat.status}
+              rentable
+            />
+          )}
+        </div>
+        <div className={s.flatActions}>
+          {whole && (
+            <label className={s.rentLabel}>
+              ভাড়া ৳
+              <RentInput
+                key={flat.whole_rent ?? "none"}
+                value={flat.whole_rent}
+                label={`${name} এর ভাড়া`}
+                required
+                onSave={(v) => void patch({ whole_rent: v })}
+              />
+            </label>
+          )}
+          <StatusSelect
+            value={flat.status}
+            label={`${name} এর অবস্থা`}
+            onChange={(v) => void patch({ status: v })}
           />
-        )}
-        <Photos owner={{ kind: "flat", id: flat.id }} />
-        <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
-        <Del what={name} path={`/admin/flats/${flat.id}/`} act={act} />
+          <PhotosButton
+            open={photosOpen}
+            onClick={() => setPhotosOpen((x) => !x)}
+          />
+          <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
+          <Del what={name} path={`/admin/flats/${flat.id}/`} act={act} />
+        </div>
       </div>
+      {photosOpen && (
+        <div className={s.editPanel}>
+          <strong>{name} এর ছবি</strong>
+          <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
+        </div>
+      )}
       {editing && (
         <EditForm
           fields={[
@@ -563,7 +613,7 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
           <PhotosPanel owner={{ kind: "flat", id: flat.id }} />
         </div>
       )}
-      {open && (
+      {isOpen && (
         <div className={s.flatBody}>
           {!whole && flat.rooms.length === 0 && (
             <p className={p.muted}>
@@ -687,9 +737,11 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
 
   if (!open)
     return (
-      <button type="button" className={p.button} onClick={() => setOpen(true)}>
-        + ফ্ল্যাট যোগ করুন
-      </button>
+      <div>
+        <button type="button" className={p.button} onClick={() => setOpen(true)}>
+          <Plus size={16} aria-hidden /> ফ্ল্যাট যোগ করুন
+        </button>
+      </div>
     );
   return (
     <form onSubmit={submit} className={`${p.panel} ${p.form}`}>
@@ -830,6 +882,8 @@ export function TreeEditor({
 }): ReactNode {
   const [message, setMessage] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [typeFilter, setTypeFilter] = useState<FlatType | "ALL">("ALL");
+  const [expandMode, setExpandMode] = useState<boolean | undefined>(undefined);
 
   const act: Act = async (fn) => {
     setMessage(null);
@@ -849,15 +903,87 @@ export function TreeEditor({
     0,
   );
 
+  const filtered = tree.flats.filter((f) => {
+    if (typeFilter !== "ALL" && f.flat_type !== typeFilter) return false;
+    const query = q.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      f.unit_number.toLowerCase().includes(query) ||
+      f.rooms.some((r) => r.room_number.toLowerCase().includes(query))
+    );
+  });
+
   return (
     <div className={p.stack}>
-      <div className={s.treeHead}>
-        <h2 className={p.panelTitle}>
-          ফ্ল্যাট ({toBn(tree.flats.length)}টি ফ্ল্যাট, {toBn(totalSeats)}
-          টি সিট)
-        </h2>
-        <p className={p.muted}>ভাড়ার ঘরে লিখে বাইরে ক্লিক করলেই সংরক্ষণ হয়।</p>
+      <div className={s.toolbar}>
+        <div className={s.toolbarHead}>
+          <div>
+            <h2 className={p.panelTitle}>
+              ফ্ল্যাট ও রুম ম্যানেজমেন্ট ({toBn(tree.flats.length)}টি ফ্ল্যাট,{" "}
+              {toBn(totalSeats)}টি সিট)
+            </h2>
+            <p className={p.muted}>
+              ভাড়ার ঘরে লিখে বাইরে ক্লিক করলেই সাথে সাথে সংরক্ষণ হয়।
+            </p>
+          </div>
+          <div className={s.toolbarRight}>
+            {tree.flats.length > 0 && (
+              <div className={s.expandBtns}>
+                <button
+                  type="button"
+                  className={s.editButton}
+                  onClick={() => setExpandMode(true)}
+                >
+                  সব খুলুন
+                </button>
+                <button
+                  type="button"
+                  className={s.editButton}
+                  onClick={() => setExpandMode(false)}
+                >
+                  সব বন্ধ
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {tree.flats.length > 0 && (
+          <div className={s.filterBar}>
+            <div className={s.searchWrap}>
+              <Search size={15} aria-hidden />
+              <input
+                className={s.searchInput}
+                type="search"
+                placeholder="ফ্ল্যাট বা রুম খুঁজুন…"
+                aria-label="ফ্ল্যাট বা রুম খুঁজুন"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <div className={s.filterChips} role="group" aria-label="ফ্ল্যাটের ধরন">
+              {(
+                [
+                  ["ALL", "সব"],
+                  ["HOSTEL", "হোস্টেল"],
+                  ["ROOMS", "রুম ভিত্তিক"],
+                  ["WHOLE", "পুরো ফ্ল্যাট"],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  className={`${s.filterChip} ${typeFilter === val ? s.filterChipOn : ""}`}
+                  onClick={() => setTypeFilter(val)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+
       {message && (
         <p className={p.formError} role="alert">
           {message}
@@ -870,23 +996,17 @@ export function TreeEditor({
           করুন।
         </p>
       )}
-      {tree.flats.length > 3 && (
-        <input
-          className={s.search}
-          type="search"
-          placeholder="ফ্ল্যাটের নাম খুঁজুন…"
-          aria-label="ফ্ল্যাট খুঁজুন"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+      {tree.flats.length > 0 && filtered.length === 0 && (
+        <p className={p.empty}>আপনার ফিল্টারের সাথে কোনো ফ্ল্যাট মেলেনি।</p>
       )}
-      {tree.flats
-        .filter((f) =>
-          f.unit_number.toLowerCase().includes(q.trim().toLowerCase()),
-        )
-        .map((flat) => (
-          <FlatCard key={flat.id} flat={flat} act={act} />
-        ))}
+      {filtered.map((flat) => (
+        <FlatCard
+          key={`${flat.id}-${String(expandMode)}`}
+          flat={flat}
+          act={act}
+          forceOpen={expandMode}
+        />
+      ))}
     </div>
   );
 }

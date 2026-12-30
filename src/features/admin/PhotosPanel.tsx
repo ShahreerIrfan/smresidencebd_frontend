@@ -10,7 +10,13 @@ import type { Photo } from "./types";
 export type PhotoOwner = { kind: "building" | "flat" | "room"; id: number };
 
 /** Photos of one building, flat or room: upload, set cover, delete. */
-export function PhotosPanel({ owner }: { owner: PhotoOwner }) {
+export function PhotosPanel({
+  owner,
+  onChanged,
+}: {
+  owner: PhotoOwner;
+  onChanged?: () => void;
+}) {
   const { data, reload } = useApi<Photo[]>(
     `/admin/photos/?${owner.kind}=${owner.id}`,
   );
@@ -24,6 +30,7 @@ export function PhotosPanel({ owner }: { owner: PhotoOwner }) {
     try {
       await fn();
       await reload();
+      onChanged?.();
     } catch (err) {
       setMessage(errorText(err));
     } finally {
