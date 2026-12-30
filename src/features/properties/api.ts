@@ -15,6 +15,13 @@ export type PublicOffer = {
   rent: string;
   cover_image: string | null;
   available?: boolean;
+  size_sqft?: number | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  attached_bath?: boolean | null;
+  ac?: boolean | null;
+  balcony?: boolean | null;
+  furnishing?: "NONE" | "SEMI" | "FULL";
 };
 
 export type PublicOfferDetail = PublicOffer & {
