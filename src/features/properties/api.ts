@@ -14,6 +14,7 @@ export type PublicOffer = {
   seat_number: string | null;
   rent: string;
   cover_image: string | null;
+  available?: boolean;
 };
 
 export type PublicOfferDetail = PublicOffer & {
@@ -78,9 +79,12 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 /** `null` means the API could not be reached (not the same as "nothing free"). */
-export function fetchOffers(kind?: string) {
-  const query = kind ? `?kind=${encodeURIComponent(kind)}` : "";
-  return getJson<PublicOffer[]>(`/properties/${query}`);
+export function fetchOffers(kind?: string, includeUnavailable = false) {
+  const params = new URLSearchParams();
+  if (kind) params.set("kind", kind);
+  if (includeUnavailable) params.set("include_unavailable", "1");
+  const qs = params.toString();
+  return getJson<PublicOffer[]>(`/properties/${qs ? `?${qs}` : ""}`);
 }
 
 export function fetchOffer(kind: string, id: string) {
