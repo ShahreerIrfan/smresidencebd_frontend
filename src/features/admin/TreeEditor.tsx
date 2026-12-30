@@ -457,7 +457,8 @@ function FlatCard({ flat, act }: { flat: TreeFlat; act: Act }) {
   const name = `ফ্ল্যাট ${flat.unit_number}`;
   const info = flatTypeInfo[flat.flat_type];
   const whole = flat.flat_type === "WHOLE";
-  const [open, setOpen] = useState(true);
+  // Collapsed by default; a flat with nothing inside starts open so the next step is visible.
+  const [open, setOpen] = useState(!whole && flat.rooms.length === 0);
   const [editing, setEditing] = useState(false);
   return (
     <section className={s.flat}>
