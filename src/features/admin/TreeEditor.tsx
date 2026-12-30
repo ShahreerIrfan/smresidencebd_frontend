@@ -766,6 +766,9 @@ function FlatCard({
             </button>
           )}
           <Pill tone="neutral">{info.title}</Pill>
+          {flat.flat_type === "HOSTEL" && flat.hostel_name && (
+            <span className={s.summary}>{flat.hostel_name}</span>
+          )}
           <span className={s.summary}>{summaryOf(flat)}</span>
           {whole && (
             <StatePill
@@ -823,6 +826,16 @@ function FlatCard({
               label: "ফ্ল্যাটের নাম",
               value: flat.unit_number,
             },
+            ...(flat.flat_type === "HOSTEL"
+              ? [
+                  {
+                    key: "hostel_name",
+                    label: "হোস্টেলের নাম",
+                    value: flat.hostel_name ?? "",
+                    optional: true,
+                  },
+                ]
+              : []),
             {
               key: "description",
               label: "ফ্ল্যাটের বিবরণ",
@@ -891,6 +904,9 @@ function FlatCard({
           onSave={(v) =>
             patch({
               unit_number: v.unit_number.trim(),
+              ...(flat.flat_type === "HOSTEL"
+                ? { hostel_name: (v.hostel_name ?? "").trim() }
+                : {}),
               floor: Number(v.floor) || 0,
               size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
               bedrooms: Number(v.bedrooms) || 0,
@@ -1020,6 +1036,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
   const [type, setType] = useState<FlatType | null>(null);
   const [v, setV] = useState({
     unit_number: "",
+    hostel_name: "",
     description: "",
     floor: "1",
     size_sqft: "",
@@ -1067,6 +1084,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
           description: v.description.trim(),
           floor: Number(v.floor) || 0,
           unit_number: v.unit_number.trim(),
+          hostel_name: type === "HOSTEL" ? v.hostel_name.trim() : "",
           whole_rent: type === "WHOLE" ? orNull(v.whole_rent) : null,
           size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
           bedrooms: Number(v.bedrooms) || 0,
@@ -1134,6 +1152,11 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
                 required
               />
             </Field>
+            {type === "HOSTEL" && (
+              <Field label="হোস্টেলের নাম (ঐচ্ছিক)">
+                <input value={v.hostel_name} onChange={set("hostel_name")} />
+              </Field>
+            )}
             <Field label="তলা">
               <input
                 type="number"

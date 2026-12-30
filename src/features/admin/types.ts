@@ -84,6 +84,7 @@ export type TreeFlat = {
   block: string;
   floor: number;
   unit_number: string;
+  hostel_name: string;
   description: string;
   flat_type: FlatType;
   whole_rent: string | null;
