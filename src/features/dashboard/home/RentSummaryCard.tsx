@@ -57,6 +57,22 @@ export function RentSummaryCard({ rent }: { rent: DashboardRent | null }) {
               {formatMoney(rent.paid)} / {formatMoney(rent.amount)}
             </p>
           )}
+          {rent && (
+            <>
+              <p className={s.summaryMeta}>
+                মোট বকেয়া: <strong>{formatMoney(rent.outstanding)}</strong>
+              </p>
+              <p className={s.summaryMeta}>
+                প্রতি মাসের {toBn(rent.due_day ?? 10)} তারিখের মধ্যে পরিশোধযোগ্য
+              </p>
+              {(rent.advance_months ?? 0) > 0 && (
+                <p className={s.summaryMeta}>
+                  অ্যাডভান্স: {toBn(rent.advance_months ?? 0)} মাস (বাকি{" "}
+                  {toBn(rent.advance_remaining ?? 0)} মাস)
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
 

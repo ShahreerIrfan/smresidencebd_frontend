@@ -2,6 +2,10 @@ export type Charge = {
   id: number;
   period: string;
   amount: string;
+  base_rent?: string;
+  extra_bills_amount?: string;
+  extra_bills_detail?: { name: string; amount: string }[];
+  advance_covered?: boolean;
   paid_amount: string;
   balance: string;
   due_date: string;

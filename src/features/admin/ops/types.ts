@@ -34,6 +34,8 @@ export type AdminTenancy = {
   end_date: string | null;
   monthly_rent: string;
   security_deposit: string;
+  advance_months?: number;
+  advance_remaining?: number;
   due_day: number;
   status: "ACTIVE" | "ENDED" | "PENDING";
 };

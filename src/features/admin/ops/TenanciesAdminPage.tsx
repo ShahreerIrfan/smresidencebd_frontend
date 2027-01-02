@@ -33,7 +33,8 @@ function NewTenancy({ onCreated }: { onCreated: () => void }) {
     start_date: "",
     monthly_rent: "",
     security_deposit: "0",
-    due_day: "5",
+    advance_months: "0",
+    due_day: "10",
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -59,7 +60,8 @@ function NewTenancy({ onCreated }: { onCreated: () => void }) {
         start_date: orNull(v.start_date) ?? undefined,
         monthly_rent: orNull(v.monthly_rent) ?? undefined,
         security_deposit: v.security_deposit || "0",
-        due_day: Number(v.due_day) || 5,
+        advance_months: Number(v.advance_months) || 0,
+        due_day: Number(v.due_day) || 10,
       });
       setOpen(false);
       setResident("");
@@ -115,6 +117,16 @@ function NewTenancy({ onCreated }: { onCreated: () => void }) {
             value={v.security_deposit}
             onChange={(e) => setV({ ...v, security_deposit: e.target.value })}
           />
+        </Field>
+        <Field label="অ্যাডভান্স ভাড়া">
+          <select
+            value={v.advance_months}
+            onChange={(e) => setV({ ...v, advance_months: e.target.value })}
+          >
+            <option value="0">কোনো অ্যাডভান্স নেই</option>
+            <option value="1">১ মাসের ভাড়া অ্যাডভান্স</option>
+            <option value="2">২ মাসের ভাড়া অ্যাডভান্স</option>
+          </select>
         </Field>
         <Field label="ভাড়ার তারিখ (প্রতি মাসের ১–২৮)">
           <input
@@ -192,6 +204,11 @@ function TenancyRow({
       <td>
         <Pill tone={tone}>{label}</Pill>
         <div className={s.tableSub}>শুরু {formatDate(t.start_date)}</div>
+        {(t.advance_months ?? 0) > 0 && (
+          <div className={s.tableSub}>
+            অ্যাডভান্স: {t.advance_months} মাস (বাকি {t.advance_remaining ?? 0})
+          </div>
+        )}
       </td>
       <td>
         <Link href={`/admin/tenancies/${t.id}`} className={s.viewDetailsBtn}>
@@ -220,6 +237,28 @@ function TenancyRow({
             >
               ভাড়া বদলান
             </button>
+            {(t.advance_remaining ?? 0) > 0 && (
+              <button
+                type="button"
+                className={s.editButton}
+                onClick={() => {
+                  const now = new Date();
+                  const defMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+                  const month = prompt(
+                    "বিদায় মাসের জন্য অ্যাডভান্স থেকে মূল ভাড়া সমন্বয় (শুধু অতিরিক্ত বিল থাকবে)। মাস লিখুন (YYYY-MM):",
+                    defMonth,
+                  );
+                  if (month)
+                    void run(() =>
+                      api.post(`/admin/tenancies/${t.id}/apply-advance/`, {
+                        month: month.trim(),
+                      }),
+                    );
+                }}
+              >
+                বিদায় মাস (অ্যাডভান্স)
+              </button>
+            )}
             <button
               type="button"
               className={s.editButton}

@@ -36,6 +36,9 @@ export type DashboardRent = {
   percent_paid: number;
   next_due_date: string;
   outstanding: string;
+  due_day?: number;
+  advance_months?: number;
+  advance_remaining?: number;
 };
 
 export type DashboardData = {
