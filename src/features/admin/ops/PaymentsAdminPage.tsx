@@ -204,7 +204,7 @@ function Bills() {
   );
 }
 
-function Payments() {
+function Payments({ onChanged }: { onChanged: () => void }) {
   const [status, setStatus] = useState("");
   const list = usePaged<AdminPayment>(
     `/admin/payments/${status ? `?status=${status}` : ""}`,
@@ -218,6 +218,7 @@ function Payments() {
         `/admin/payments/${id}/${action}/`,
       );
       list.setItems((prev) => prev.map((x) => (x.id === id ? u : x)));
+      onChanged();
     } catch (err) {
       setMessage(errorText(err));
     }
@@ -302,10 +303,11 @@ function Payments() {
 }
 
 export function PaymentsAdminPage() {
+  const [billsKey, setBillsKey] = useState(0);
   return (
     <div className={p.stack}>
-      <Bills />
-      <Payments />
+      <Bills key={billsKey} />
+      <Payments onChanged={() => setBillsKey((k) => k + 1)} />
     </div>
   );
 }

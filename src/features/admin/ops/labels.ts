@@ -35,6 +35,7 @@ export const paymentMethods: Record<string, string> = {
   BKASH: "বিকাশ",
   NAGAD: "নগদ (Nagad)",
   BANK: "ব্যাংক",
+  OTHER: "অন্যান্য",
 };
 
 export const requestStatus: Record<string, string> = {

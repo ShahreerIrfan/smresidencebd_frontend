@@ -1,5 +1,8 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
+import { fieldErrors, generalError } from "@/lib/api-errors";
+import { api } from "@/lib/auth/client";
 import { formatDate, formatMoney, formatMonth } from "@/lib/format";
 import type { Charge, Payment } from "./api-types";
 import {
@@ -10,12 +13,60 @@ import {
   paymentTone,
 } from "./labels";
 import s from "./pages.module.css";
-import { Loading, LoadError, MoreButton, Pill } from "./Ui";
+import { Field, Loading, LoadError, MoreButton, Pill } from "./Ui";
 import { usePaged } from "./usePaged";
 
 export function PaymentsPage() {
   const charges = usePaged<Charge>("/me/charges/");
   const payments = usePaged<Payment>("/me/payments/");
+  const [paying, setPaying] = useState<Charge | null>(null);
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("BKASH");
+  const [txn, setTxn] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [general, setGeneral] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  function startPay(c: Charge) {
+    setPaying(c);
+    setAmount(c.balance);
+    setMethod("BKASH");
+    setTxn("");
+    setNote("");
+    setErrors({});
+    setGeneral(null);
+    setDone(null);
+  }
+
+  async function submitPay(e: FormEvent) {
+    e.preventDefault();
+    if (!paying) return;
+    setBusy(true);
+    setErrors({});
+    setGeneral(null);
+    setDone(null);
+    try {
+      const created = await api.post<Payment>("/me/payments/", {
+        charge: paying.id,
+        amount,
+        method,
+        transaction_id: txn.trim(),
+        note: note.trim(),
+      });
+      payments.setItems((prev) => [created, ...prev]);
+      setPaying(null);
+      setDone(
+        "পেমেন্ট অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই করে অনুমোদন করলে বকেয়া সমন্বয় হবে।",
+      );
+    } catch (err) {
+      setErrors(fieldErrors(err));
+      setGeneral(generalError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className={s.stack}>
@@ -27,6 +78,11 @@ export function PaymentsPage() {
           প্রতি মাসের ১০ তারিখের মধ্যে সিট/ফ্ল্যাটের ভাড়া ও অন্যান্য বিল পরিশোধ
           করতে হবে।
         </p>
+        {done && (
+          <p className={s.success} role="status">
+            {done}
+          </p>
+        )}
         {charges.error ? (
           <LoadError onRetry={charges.reload} />
         ) : charges.items.length === 0 ? (
@@ -45,6 +101,7 @@ export function PaymentsPage() {
                 <th className={s.num}>বাকি</th>
                 <th>শেষ তারিখ</th>
                 <th>অবস্থা</th>
+                <th>পরিশোধ</th>
               </tr>
             </thead>
             <tbody>
@@ -80,10 +137,103 @@ export function PaymentsPage() {
                       {chargeStatus[c.status] ?? c.status}
                     </Pill>
                   </td>
+                  <td data-label="পরিশোধ">
+                    {Number(c.balance) > 0 ? (
+                      <button
+                        type="button"
+                        className={s.button}
+                        style={{ minHeight: 34, padding: "0 14px", fontSize: 14 }}
+                        onClick={() => startPay(c)}
+                      >
+                        পে বিল
+                      </button>
+                    ) : (
+                      <span className={s.muted}>—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
+
+        {paying && (
+          <form
+            onSubmit={submitPay}
+            className={s.form}
+            style={{
+              marginTop: 18,
+              paddingTop: 18,
+              borderTop: "1px dashed rgba(13, 36, 25, 0.2)",
+            }}
+          >
+            <h3 className={s.panelTitle} style={{ fontSize: 18 }}>
+              পে বিল — {formatMonth(paying.period)} (বাকি{" "}
+              {formatMoney(paying.balance)})
+            </h3>
+            {general && (
+              <p className={s.formError} role="alert">
+                {errors.non_field_errors ?? general}
+              </p>
+            )}
+            <div className={s.grid2}>
+              <Field label="পরিমাণ (৳)" error={errors.amount}>
+                <input
+                  inputMode="decimal"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </Field>
+              <Field label="পেমেন্ট মাধ্যম" error={errors.method}>
+                <select
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value)}
+                >
+                  <option value="BKASH">বিকাশ (bKash)</option>
+                  <option value="NAGAD">নগদ (Nagad)</option>
+                  <option value="CASH">ক্যাশ (Cash)</option>
+                  <option value="BANK">ব্যাংক ট্রান্সফার</option>
+                  <option value="OTHER">অন্যান্য</option>
+                </select>
+              </Field>
+              <Field
+                label={
+                  method === "BKASH" || method === "NAGAD"
+                    ? "ট্রানজেকশন আইডি"
+                    : "ট্রানজেকশন / রেফারেন্স আইডি (ঐচ্ছিক)"
+                }
+                error={errors.transaction_id}
+              >
+                <input
+                  required={method === "BKASH" || method === "NAGAD"}
+                  placeholder="যেমন: 9A7B6C5D4E"
+                  value={txn}
+                  onChange={(e) => setTxn(e.target.value)}
+                />
+              </Field>
+              <Field label="মন্তব্য (ঐচ্ছিক)" error={errors.note}>
+                <input
+                  placeholder="যেমন: রকেট বা ব্যক্তিগত নোট"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </Field>
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button type="submit" className={s.button} disabled={busy}>
+                {busy ? "জমা হচ্ছে…" : "পেমেন্ট জমা দিন"}
+              </button>
+              <button
+                type="button"
+                className={s.ghost}
+                disabled={busy}
+                onClick={() => setPaying(null)}
+              >
+                বাতিল
+              </button>
+            </div>
+          </form>
         )}
         <MoreButton
           hasNext={charges.hasNext}

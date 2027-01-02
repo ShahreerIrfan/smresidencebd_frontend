@@ -29,6 +29,7 @@ export const paymentMethod: Record<string, string> = {
   BKASH: "বিকাশ",
   NAGAD: "নগদ (Nagad)",
   BANK: "ব্যাংক ট্রান্সফার",
+  OTHER: "অন্যান্য",
 };
 
 export const requestKind: Record<string, string> = {
