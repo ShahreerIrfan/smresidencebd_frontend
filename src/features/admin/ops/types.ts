@@ -98,6 +98,7 @@ export type AdminPayment = {
   id: number;
   charge: number;
   resident: Person;
+  target: string;
   period: string;
   amount: string;
   method: string;
@@ -106,6 +107,11 @@ export type AdminPayment = {
   status: "PENDING" | "CONFIRMED" | "REJECTED";
   note: string;
 };
+
+export type PaymentSummary = Record<
+  AdminPayment["status"],
+  { count: number; total: string }
+>;
 
 export type AdminNotice = {
   id: number;

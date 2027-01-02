@@ -13,9 +13,10 @@ import {
 } from "../../dashboard/pages/Ui";
 import { usePaged } from "../../dashboard/pages/usePaged";
 import { errorText } from "../adminApi";
-import { chargeStatus, paymentMethods, paymentStatus } from "./labels";
+import { CustomerPayments } from "./CustomerPayments";
+import { chargeStatus, paymentMethods } from "./labels";
 import { Message, StatusTabs } from "./StatusTabs";
-import type { AdminCharge, AdminPayment } from "./types";
+import type { AdminCharge } from "./types";
 
 function PayForm({
   charge,
@@ -204,110 +205,19 @@ function Bills() {
   );
 }
 
-function Payments({ onChanged }: { onChanged: () => void }) {
-  const [status, setStatus] = useState("");
-  const list = usePaged<AdminPayment>(
-    `/admin/payments/${status ? `?status=${status}` : ""}`,
-  );
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function act(id: number, action: "confirm" | "reject") {
-    setMessage(null);
-    try {
-      const u = await api.post<AdminPayment>(
-        `/admin/payments/${id}/${action}/`,
-      );
-      list.setItems((prev) => prev.map((x) => (x.id === id ? u : x)));
-      onChanged();
-    } catch (err) {
-      setMessage(errorText(err));
-    }
-  }
-
-  return (
-    <section className={p.panel}>
-      <h2 className={p.panelTitle}>পেমেন্টের তালিকা</h2>
-      <StatusTabs
-        value={status}
-        onChange={setStatus}
-        options={[
-          ["", "সব"],
-          ["PENDING", "যাচাই বাকি"],
-          ["CONFIRMED", "নিশ্চিত"],
-          ["REJECTED", "বাতিল"],
-        ]}
-      />
-      <Message text={message} />
-      {list.error ? (
-        <LoadError onRetry={list.reload} />
-      ) : list.items.length === 0 ? (
-        list.loading ? (
-          <Loading />
-        ) : (
-          <p className={p.empty}>কোনো পেমেন্ট নেই।</p>
-        )
-      ) : (
-        <ul>
-          {list.items.map((x) => {
-            const [label, tone] = paymentStatus[x.status] ?? [
-              x.status,
-              "neutral",
-            ];
-            return (
-              <li key={x.id} className={p.listItem}>
-                <div className={p.itemHead}>
-                  <div>
-                    <p className={p.itemTitle}>
-                      {x.resident.name} — {formatMoney(x.amount)}
-                    </p>
-                    <p className={p.itemMeta}>
-                      {formatMonth(x.period)}-এর বিল ·{" "}
-                      {paymentMethods[x.method] ?? x.method}
-                      {x.transaction_id ? ` · ${x.transaction_id}` : ""} ·{" "}
-                      {formatDate(x.paid_at)}
-                    </p>
-                  </div>
-                  <Pill tone={tone}>{label}</Pill>
-                </div>
-                {x.status !== "CONFIRMED" && (
-                  <button
-                    type="button"
-                    className={p.ghost}
-                    onClick={() => void act(x.id, "confirm")}
-                  >
-                    নিশ্চিত করুন
-                  </button>
-                )}
-                {x.status !== "REJECTED" && (
-                  <button
-                    type="button"
-                    className={p.ghost}
-                    style={{ marginLeft: 8 }}
-                    onClick={() => void act(x.id, "reject")}
-                  >
-                    বাতিল করুন
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <MoreButton
-        hasNext={list.hasNext}
-        loading={list.loading}
-        onClick={list.loadMore}
-      />
-    </section>
-  );
-}
-
 export function PaymentsAdminPage() {
-  const [billsKey, setBillsKey] = useState(0);
+  const [view, setView] = useState("payments");
   return (
     <div className={p.stack}>
-      <Bills key={billsKey} />
-      <Payments onChanged={() => setBillsKey((k) => k + 1)} />
+      <StatusTabs
+        value={view}
+        onChange={setView}
+        options={[
+          ["payments", "কাস্টমার পেমেন্ট"],
+          ["bills", "মাসিক বিল"],
+        ]}
+      />
+      {view === "payments" ? <CustomerPayments /> : <Bills />}
     </div>
   );
 }
