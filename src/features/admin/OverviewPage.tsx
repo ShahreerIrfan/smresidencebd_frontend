@@ -15,8 +15,14 @@ import { formatDate, formatMoney, formatMonth, toBn } from "@/lib/format";
 import { Loading, LoadError } from "../dashboard/pages/Ui";
 import { useApi } from "./adminApi";
 import { Donut } from "./Donut";
+import {
+  countSeats,
+  OccupancyMap,
+  seatStates,
+  stateInfo,
+} from "./OccupancyMap";
 import s from "./OverviewPage.module.css";
-import type { Overview } from "./types";
+import type { OccupancyBuilding, Overview } from "./types";
 
 const kindLabel = {
   SEAT: "সিট",
@@ -28,6 +34,7 @@ const count = (n: number) => `${toBn(n)}টি`;
 
 export function OverviewPage() {
   const { data, loading, error, reload } = useApi<Overview>("/admin/overview/");
+  const map = useApi<OccupancyBuilding[]>("/admin/occupancy/");
   if (error) return <LoadError onRetry={reload} />;
   if (loading || !data) return <Loading />;
 
@@ -38,10 +45,8 @@ export function OverviewPage() {
   const pending = Number(f.pending);
   const rate = expected ? Math.round((collected / expected) * 100) : 0;
   const month = formatMonth(f.month);
-  const seatsOut = Math.max(
-    data.totals.seats - data.rented.seat - data.available.seat,
-    0,
-  );
+  // Counted from the map so the chart and the blocks below always agree.
+  const seats = countSeats(map.data ?? []);
 
   const totals = [
     { label: "বিল্ডিং", value: data.totals.buildings, Icon: Building2 },
@@ -149,19 +154,11 @@ export function OverviewPage() {
             format={count}
             centerValue={toBn(data.totals.seats)}
             centerLabel="মোট সিট"
-            slices={[
-              {
-                label: "ভাড়া হয়েছে",
-                value: data.rented.seat,
-                color: "#2a78d6",
-              },
-              {
-                label: "এখন খালি",
-                value: data.available.seat,
-                color: "#eb6834",
-              },
-              { label: "ভাড়ার বাইরে", value: seatsOut, color: "#b7bdb9" },
-            ]}
+            slices={seatStates.map((state) => ({
+              label: stateInfo[state].label,
+              value: seats[state],
+              color: stateInfo[state].color,
+            }))}
           />
           <ul className={s.kinds}>
             <li>
@@ -240,6 +237,17 @@ export function OverviewPage() {
           )}
         </section>
       </div>
+
+      <section className={s.panel}>
+        <h2>সিট ও ফ্ল্যাট ম্যাপ</h2>
+        {map.error ? (
+          <LoadError onRetry={map.reload} />
+        ) : !map.data ? (
+          <Loading />
+        ) : (
+          <OccupancyMap buildings={map.data} />
+        )}
+      </section>
 
       <Link href="/admin/buildings" className={s.cta}>
         <Building2 size={18} aria-hidden="true" /> বিল্ডিং ও আবাসন পরিচালনা করুন

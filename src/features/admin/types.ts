@@ -134,6 +134,13 @@ export type MonthFinance = {
   }[];
 };
 
+export type OccupancyBuilding = {
+  id: number;
+  name: string;
+  is_active: boolean;
+  flats: TreeFlat[];
+};
+
 export type Overview = {
   finance: MonthFinance;
   totals: { buildings: number; flats: number; rooms: number; seats: number };
