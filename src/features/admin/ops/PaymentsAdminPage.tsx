@@ -14,7 +14,7 @@ import {
 import { usePaged } from "../../dashboard/pages/usePaged";
 import { errorText } from "../adminApi";
 import { BillBreakdown } from "./BillBreakdown";
-import { CustomerPayments } from "./CustomerPayments";
+import { PaymentList } from "./PaymentList";
 import { chargeStatus, paymentMethods } from "./labels";
 import { Message, StatusTabs } from "./StatusTabs";
 import type { AdminCharge } from "./types";
@@ -222,11 +222,11 @@ export function PaymentsAdminPage() {
         value={view}
         onChange={setView}
         options={[
-          ["payments", "কাস্টমার পেমেন্ট"],
+          ["payments", "পেমেন্ট"],
           ["bills", "মাসিক বিল"],
         ]}
       />
-      {view === "payments" ? <CustomerPayments /> : <Bills />}
+      {view === "payments" ? <PaymentList /> : <Bills />}
     </div>
   );
 }

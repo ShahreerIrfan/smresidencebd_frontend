@@ -105,6 +105,7 @@ export type AdminPayment = {
   charge: number;
   resident: Person;
   target: string;
+  by_admin: boolean;
   bill: BillLines & { amount: string; balance: string };
   period: string;
   amount: string;
@@ -119,6 +120,12 @@ export type PaymentSummary = Record<
   AdminPayment["status"],
   { count: number; total: string }
 >;
+
+export type ResidentDues = {
+  current_period: string;
+  pending_amount: string;
+  charges: AdminCharge[];
+};
 
 export type AdminNotice = {
   id: number;
