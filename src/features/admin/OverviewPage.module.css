@@ -121,23 +121,6 @@
   font-weight: 700;
 }
 
-.panelHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.panelHead a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #1c5a3b;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .donut {
   display: flex;
   flex-wrap: wrap;
@@ -252,64 +235,6 @@
 
 .kinds strong {
   color: var(--deep-green);
-}
-
-.rows li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid #f0ede2;
-}
-
-.rows li:last-child {
-  border-bottom: 0;
-}
-
-.rows li > div {
-  flex: 1;
-  min-width: 0;
-  line-height: 1.5;
-}
-
-.rows p,
-.rows li > div > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rows p {
-  color: var(--deep-green);
-  font-weight: 700;
-}
-
-.rows li > div > span {
-  color: #6b7a72;
-  font-size: 13px;
-}
-
-.rows li > strong {
-  color: #b3301f;
-  white-space: nowrap;
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f4ecd9;
-  color: #8a6a1f;
-  font-weight: 700;
-}
-
-.empty {
-  padding: 14px 0;
-  color: #5b6b62;
 }
 
 .cta {

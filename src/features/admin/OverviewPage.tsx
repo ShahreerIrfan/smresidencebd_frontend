@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  ArrowRight,
   BedDouble,
   Building2,
   CircleAlert,
@@ -11,7 +10,7 @@ import {
   Home,
   Wallet,
 } from "lucide-react";
-import { formatDate, formatMoney, formatMonth, toBn } from "@/lib/format";
+import { formatMoney, formatMonth, toBn } from "@/lib/format";
 import { Loading, LoadError } from "../dashboard/pages/Ui";
 import { useApi } from "./adminApi";
 import { Donut } from "./Donut";
@@ -174,67 +173,6 @@ export function OverviewPage() {
               </strong>
             </li>
           </ul>
-        </section>
-      </div>
-
-      <div className={s.columns}>
-        <section className={s.panel}>
-          <div className={s.panelHead}>
-            <h2>সবচেয়ে বেশি বাকি</h2>
-            <Link href="/admin/payments">
-              পেমেন্ট <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-          {f.top_dues.length === 0 ? (
-            <p className={s.empty}>কারো কোনো বাকি নেই।</p>
-          ) : (
-            <ul className={s.rows}>
-              {f.top_dues.map((r) => (
-                <li key={r.id}>
-                  <span className={s.avatar} aria-hidden="true">
-                    {r.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <div>
-                    <p>{r.name}</p>
-                    <span title={r.location.join(" → ")}>
-                      {r.location.join(" → ")}
-                    </span>
-                  </div>
-                  <strong>{formatMoney(r.due)}</strong>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className={s.panel}>
-          <div className={s.panelHead}>
-            <h2>নতুন আবেদন ({toBn(data.pending_applications)})</h2>
-            <Link href="/admin/applications">
-              সব দেখুন <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-          {data.recent_applications.length === 0 ? (
-            <p className={s.empty}>কোনো অপেক্ষমাণ আবেদন নেই।</p>
-          ) : (
-            <ul className={s.rows}>
-              {data.recent_applications.map((a) => (
-                <li key={a.id}>
-                  <span className={s.avatar} aria-hidden="true">
-                    {a.applicant.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <div>
-                    <p>{a.applicant}</p>
-                    <span>
-                      {kindLabel[a.kind as keyof typeof kindLabel] ?? a.kind}
-                      {a.target ? ` — ${a.target}` : ""} ·{" "}
-                      {formatDate(a.created_at)}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
       </div>
 
