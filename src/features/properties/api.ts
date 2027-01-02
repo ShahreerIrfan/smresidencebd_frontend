@@ -13,6 +13,7 @@ export type PublicOffer = {
   room_number: string | null;
   seat_number: string | null;
   rent: string;
+  extra_bills?: { name: string; amount: string }[];
   cover_image: string | null;
   available?: boolean;
   size_sqft?: number | null;

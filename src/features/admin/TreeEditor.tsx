@@ -9,17 +9,19 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { formatDate, toBn } from "@/lib/format";
+import { formatDate, formatMoney, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
 import p from "../dashboard/pages/pages.module.css";
 import { Field, Pill } from "../dashboard/pages/Ui";
 import { errorText, orNull, useApi } from "./adminApi";
 import s from "./admin.module.css";
 import { CustomerSelect } from "./CustomerSelect";
+import { ExtraBillsEditor } from "./ExtraBillsEditor";
 import { PhotosPanel } from "./PhotosPanel";
 import type { Resident } from "./ops/types";
 import {
   flatTypeInfo,
+  type ExtraBill,
   type FlatType,
   type Occupant,
   type Status,
@@ -122,6 +124,7 @@ function StatePill({
 function AddInline({
   label,
   fields,
+  withBills,
   onAdd,
 }: {
   label: string;
@@ -134,21 +137,25 @@ function AddInline({
     defaultValue?: string;
     options?: { value: string; label: string }[];
   }[];
-  onAdd: (values: Record<string, string>) => Promise<boolean>;
+  withBills?: boolean;
+  onAdd: (values: Record<string, string>, bills: ExtraBill[]) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
   const initialVals = () =>
     Object.fromEntries(fields.map((f) => [f.key, f.defaultValue ?? ""]));
   const [vals, setVals] = useState<Record<string, string>>(initialVals);
+  const [bills, setBills] = useState<ExtraBill[]>([]);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const ok = await onAdd(vals);
+    const cleanBills = bills.filter((b) => b.name.trim() && b.amount !== "");
+    const ok = await onAdd(vals, cleanBills);
     setBusy(false);
     if (ok) {
       setVals(initialVals());
+      setBills([]);
       setOpen(false);
     }
   }
@@ -199,6 +206,7 @@ function AddInline({
           </Field>
         ))}
       </div>
+      {withBills && <ExtraBillsEditor bills={bills} onChange={setBills} />}
       <div className={s.editActions}>
         <button className={p.button} disabled={busy}>
           যোগ করুন
@@ -278,21 +286,27 @@ function EditButton({ onClick, open }: { onClick: () => void; open: boolean }) {
 /** Inline edit form for names / numbers. */
 function EditForm({
   fields,
+  withBills,
+  initialBills,
   onSave,
   onClose,
 }: {
   fields: EditField[];
-  onSave: (v: Record<string, string>) => Promise<boolean>;
+  withBills?: boolean;
+  initialBills?: ExtraBill[];
+  onSave: (v: Record<string, string>, bills: ExtraBill[]) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [vals, setVals] = useState(
     Object.fromEntries(fields.map((f) => [f.key, f.value])),
   );
+  const [bills, setBills] = useState<ExtraBill[]>(initialBills ?? []);
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const ok = await onSave(vals);
+    const cleanBills = bills.filter((b) => b.name.trim() && b.amount !== "");
+    const ok = await onSave(vals, cleanBills);
     setBusy(false);
     if (ok) onClose();
   }
@@ -338,6 +352,7 @@ function EditForm({
           </div>
         ))}
       </div>
+      {withBills && <ExtraBillsEditor bills={bills} onChange={setBills} />}
       <div className={s.editActions}>
         <button className={p.button} disabled={busy}>
           সংরক্ষণ করুন
@@ -361,6 +376,12 @@ function summaryOf(flat: TreeFlat): string {
   const seats = rooms.flatMap((r) => r.seats);
   const free = seats.filter((x) => x.available).length;
   return `${toBn(rooms.length)}টি রুম · ${toBn(seats.length)}টি সিট · ${toBn(free)}টি খালি`;
+}
+
+function billsBadge(bills?: ExtraBill[]): string | null {
+  if (!bills || bills.length === 0) return null;
+  const total = bills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+  return `+${toBn(bills.length)}টি বিল (${formatMoney(total)})`;
 }
 
 function SeatRow({
@@ -402,6 +423,9 @@ function SeatRow({
           status={seat.status}
           rentable
         />
+        {billsBadge(seat.extra_bills) && (
+          <Pill tone="neutral">{billsBadge(seat.extra_bills)}</Pill>
+        )}
         <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
         <Del
           what={`সিট ${seat.seat_number}`}
@@ -418,6 +442,8 @@ function SeatRow({
       </div>
       {editing && (
         <EditForm
+          withBills
+          initialBills={seat.extra_bills}
           fields={[
             { key: "seat_number", label: "সিট নম্বর", value: seat.seat_number },
             {
@@ -472,9 +498,10 @@ function SeatRow({
             },
           ]}
           onClose={() => setEditing(false)}
-          onSave={(v) =>
+          onSave={(v, bills) =>
             patch({
               seat_number: v.seat_number.trim(),
+              extra_bills: bills,
               size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
               attached_bath: v.attached_bath === "true",
               balcony: v.balcony === "true",
@@ -646,6 +673,7 @@ function RoomBlock({
           ))}
           <AddInline
             label="সিট"
+            withBills
             fields={[
               { key: "seat_number", label: "সিট নম্বর" },
               { key: "rent", label: "ভাড়া (৳)", money: true },
@@ -694,12 +722,13 @@ function RoomBlock({
               },
               { key: "notes", label: "নোট", optional: true },
             ]}
-            onAdd={(v) =>
+            onAdd={(v, bills) =>
               act(() =>
                 api.post("/admin/seats/", {
                   room: room.id,
                   seat_number: v.seat_number.trim(),
                   rent: v.rent,
+                  extra_bills: bills,
                   size_sqft: v.size_sqft?.trim() ? Number(v.size_sqft) : null,
                   attached_bath: v.attached_bath === "true",
                   balcony: v.balcony === "true",
@@ -766,6 +795,9 @@ function FlatCard({
             <span className={s.summary}>{flat.hostel_name}</span>
           )}
           <span className={s.summary}>{summaryOf(flat)}</span>
+          {billsBadge(flat.extra_bills) && (
+            <Pill tone="neutral">{billsBadge(flat.extra_bills)}</Pill>
+          )}
           {whole && (
             <StatePill
               occupant={flat.occupant}
@@ -816,6 +848,8 @@ function FlatCard({
       )}
       {editing && (
         <EditForm
+          withBills
+          initialBills={flat.extra_bills}
           fields={[
             {
               key: "unit_number",
@@ -897,12 +931,13 @@ function FlatCard({
               : []),
           ]}
           onClose={() => setEditing(false)}
-          onSave={(v) =>
+          onSave={(v, bills) =>
             patch({
               unit_number: v.unit_number.trim(),
               ...(flat.flat_type === "HOSTEL"
                 ? { hostel_name: (v.hostel_name ?? "").trim() }
                 : {}),
+              extra_bills: bills,
               floor: Number(v.floor) || 0,
               size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
               bedrooms: Number(v.bedrooms) || 0,
@@ -1034,6 +1069,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
     seats: "4",
     seatRent: "",
   });
+  const [extraBills, setExtraBills] = useState<ExtraBill[]>([]);
   const [image, setImage] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
@@ -1042,6 +1078,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
   function close() {
     setOpen(false);
     setType(null);
+    setExtraBills([]);
     setImage(null);
     setProblem(null);
   }
@@ -1068,6 +1105,9 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
           unit_number: v.unit_number.trim(),
           hostel_name: type === "HOSTEL" ? v.hostel_name.trim() : "",
           whole_rent: type === "WHOLE" ? orNull(v.whole_rent) : null,
+          extra_bills: extraBills.filter(
+            (b) => b.name.trim() && b.amount !== "",
+          ),
           size_sqft: v.size_sqft.trim() ? Number(v.size_sqft) : null,
           bedrooms: Number(v.bedrooms) || 0,
           bathrooms: Number(v.bathrooms) || 0,
@@ -1241,6 +1281,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
               </>
             )}
           </div>
+          <ExtraBillsEditor bills={extraBills} onChange={setExtraBills} />
           {type !== "WHOLE" && (
             <p className={p.muted}>
               রুম{type === "HOSTEL" ? " ও সিট" : ""} ১, ২, ৩… নম্বরে তৈরি হবে। পরে

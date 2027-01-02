@@ -43,10 +43,13 @@ export type Occupant = {
   since: string;
 } | null;
 
+export type ExtraBill = { name: string; amount: string };
+
 export type TreeSeat = {
   id: number;
   seat_number: string;
   rent: string;
+  extra_bills?: ExtraBill[];
   size_sqft: number | null;
   attached_bath: boolean;
   balcony: boolean;
@@ -62,6 +65,7 @@ export type TreeRoom = {
   id: number;
   room_number: string;
   whole_rent: string | null;
+  extra_bills?: ExtraBill[];
   status: Status;
   size_sqft: number | null;
   attached_bath: boolean;
@@ -83,6 +87,7 @@ export type TreeFlat = {
   description: string;
   flat_type: FlatType;
   whole_rent: string | null;
+  extra_bills?: ExtraBill[];
   status: Status;
   size_sqft: number | null;
   bedrooms: number;

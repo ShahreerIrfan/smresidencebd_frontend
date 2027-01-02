@@ -56,6 +56,9 @@ export default async function PropertyDetail({
     ["বারান্দা", yes(offer.balcony)],
     ["এসি", yes(offer.ac)],
     ["আসবাব", furnishingName[offer.furnishing] ?? null],
+    ...(offer.extra_bills ?? []).map(
+      (b): [string, string] => [b.name, formatMoney(b.amount)],
+    ),
   ];
   const mapHref =
     offer.map_lat && offer.map_lng
