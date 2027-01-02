@@ -1,0 +1,78 @@
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e3e6e2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.bar select,
+.search,
+.date {
+  height: 42px;
+  min-width: 0;
+  border: 1px solid #dfe3e0;
+  border-radius: 10px;
+  background: #fafbfa;
+  color: #1e1e1e;
+  font-size: 14px;
+}
+
+.bar select {
+  padding: 0 10px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.search {
+  display: flex;
+  grid-column: span 2;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: #7b877f;
+}
+
+.search input,
+.date input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: #1e1e1e;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.date span {
+  color: #6b7a72;
+  white-space: nowrap;
+}
+
+.bar select:focus-visible,
+.search:focus-within,
+.date:focus-within {
+  outline: none;
+  border-color: var(--green-mid);
+  box-shadow: 0 0 0 3px rgba(200, 165, 90, 0.3);
+}
+
+@media (max-width: 720px) {
+  .bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search,
+  .date {
+    grid-column: 1 / -1;
+  }
+}

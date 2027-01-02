@@ -6,16 +6,16 @@ import { formatDate, formatMoney, formatMonth, toBn } from "@/lib/format";
 import { api } from "@/lib/auth/client";
 import { Loading, LoadError, MoreButton } from "../../dashboard/pages/Ui";
 import { usePaged } from "../../dashboard/pages/usePaged";
+import { useDebounced } from "./useDebounced";
 import { errorText } from "../adminApi";
 import { AddPaymentDialog } from "./AddPaymentDialog";
 import { BillBreakdown } from "./BillBreakdown";
 import { paymentMethods, paymentStatus } from "./labels";
+import { filterQuery, noFilters, PaymentFilters } from "./PaymentFilters";
 import s from "./PaymentList.module.css";
 import { Message } from "./StatusTabs";
 import type { AdminPayment, PaymentSummary } from "./types";
 
-const FILTERS = ["", "PENDING", "CONFIRMED", "REJECTED"] as const;
-type Filter = (typeof FILTERS)[number];
 type Action = "confirm" | "reject";
 
 function Actions({
@@ -171,10 +171,13 @@ function Row({
 }
 
 export function PaymentList() {
-  const [status, setStatus] = useState<Filter>("");
+  const [filters, setFilters] = useState(noFilters);
+  const search = useDebounced(filters.q.trim(), 300);
+  const query = filterQuery({ ...filters, q: search });
   const list = usePaged<AdminPayment>(
-    `/admin/payments/${status ? `?status=${status}` : ""}`,
+    `/admin/payments/${query ? `?${query}` : ""}`,
   );
+  const summaryQuery = filterQuery({ ...filters, q: search, status: "" });
   const [summary, setSummary] = useState<PaymentSummary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -182,12 +185,16 @@ export function PaymentList() {
 
   const loadSummary = useCallback(async () => {
     try {
-      setSummary(await api.get<PaymentSummary>("/admin/payments/summary/"));
+      setSummary(
+        await api.get<PaymentSummary>(
+          `/admin/payments/summary/?${summaryQuery}`,
+        ),
+      );
     } catch {
       // The list shows its own error; the counts just stay blank.
       setSummary(null);
     }
-  }, []);
+  }, [summaryQuery]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -217,45 +224,41 @@ export function PaymentList() {
     }
   }
 
-  const stat = (key: Filter) => {
-    if (!summary) return null;
-    const rows = key ? [summary[key]] : Object.values(summary);
-    return {
-      count: rows.reduce((n, r) => n + r.count, 0),
-      total: rows.reduce((n, r) => n + Number(r.total), 0),
-    };
-  };
+  const rows = summary
+    ? filters.status
+      ? [summary[filters.status as AdminPayment["status"]]]
+      : Object.values(summary)
+    : null;
+  const filtered = filterQuery(filters) !== "";
 
   return (
     <section className={s.wrap}>
       <div className={s.toolbar}>
-        <div className={s.filters} role="group" aria-label="স্ট্যাটাস অনুযায়ী">
-          {FILTERS.map((key) => {
-            const data = stat(key);
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={key === status}
-                className={`${s.filter} ${s[key || "ALL"]}`}
-                title={data ? formatMoney(data.total) : undefined}
-                onClick={() => setStatus(key)}
-              >
-                {key ? paymentStatus[key][0] : "সব"}
-                {data && <span>{toBn(data.count)}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <p className={s.totalLine}>
+          {rows && (
+            <>
+              {toBn(rows.reduce((n, r) => n + r.count, 0))}টি পেমেন্ট · মোট{" "}
+              <strong>
+                {formatMoney(rows.reduce((n, r) => n + Number(r.total), 0))}
+              </strong>
+            </>
+          )}
+          {filtered && (
+            <button
+              type="button"
+              className={s.reset}
+              onClick={() => setFilters(noFilters)}
+            >
+              ফিল্টার মুছুন
+            </button>
+          )}
+        </p>
         <button type="button" className={s.add} onClick={() => setAdding(true)}>
           <Plus size={18} /> কাস্টম বিল যোগ করুন
         </button>
       </div>
-      {stat(status) && (
-        <p className={s.totalLine}>
-          মোট: <strong>{formatMoney(stat(status)!.total)}</strong>
-        </p>
-      )}
+
+      <PaymentFilters value={filters} onChange={setFilters} summary={summary} />
 
       <Message text={message} />
       <div className={s.card}>
@@ -265,7 +268,11 @@ export function PaymentList() {
           list.loading ? (
             <Loading />
           ) : (
-            <p className={s.empty}>কোনো পেমেন্ট নেই।</p>
+            <p className={s.empty}>
+              {filtered
+                ? "এই ফিল্টারে কোনো পেমেন্ট পাওয়া যায়নি।"
+                : "কোনো পেমেন্ট নেই।"}
+            </p>
           )
         ) : (
           <ul>

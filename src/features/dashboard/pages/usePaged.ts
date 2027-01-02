@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/auth/client";
 
 type Page<T> = { count: number; next: string | null; results: T[] };
@@ -13,23 +13,28 @@ export function usePaged<T>(path: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  // Only the newest request may write, so a slow old filter cannot overwrite it.
+  const latest = useRef(0);
+
   const load = useCallback(
     async (n: number) => {
       setLoading(true);
       setError(false);
+      const request = ++latest.current;
       try {
         const data = await api.get<Page<T>>(
           `${path}${path.includes("?") ? "&" : "?"}page=${n}`,
         );
+        if (request !== latest.current) return;
         setItems((prev) =>
           n === 1 ? data.results : [...prev, ...data.results],
         );
         setPage(n);
         setHasNext(Boolean(data.next));
       } catch {
-        setError(true);
+        if (request === latest.current) setError(true);
       } finally {
-        setLoading(false);
+        if (request === latest.current) setLoading(false);
       }
     },
     [path],
