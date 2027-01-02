@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatDate, toBn } from "@/lib/format";
+import { formatDate, formatMoney, toBn } from "@/lib/format";
 import s from "./OccupancyMap.module.css";
 import type { OccupancyBuilding, Occupant, TreeFlat } from "./types";
 
@@ -25,6 +25,8 @@ type Block = {
 };
 
 type Row = { label: string; blocks: Block[] };
+
+const dueOf = (x: Block) => Number(x.occupant?.due ?? 0);
 
 /** Flat -> rows of blocks. A whole-room or whole-flat rental books all below it. */
 function rowsOf(building: OccupancyBuilding, flat: TreeFlat): Row[] {
@@ -109,9 +111,15 @@ export function OccupancyMap({
         {seatStates.map((state) => (
           <li key={state}>
             <i className={`${s.swatch} ${s[state]}`} />
-            {stateInfo[state].label}
+            {state === "booked"
+              ? "ভাড়া হয়েছে, বাকি নেই"
+              : stateInfo[state].label}
           </li>
         ))}
+        <li>
+          <i className={`${s.swatch} ${s.owes}`} />
+          ভাড়া হয়েছে, বাকি আছে (!)
+        </li>
         <li className={s.hint}>বিস্তারিত দেখতে ব্লকে ক্লিক করুন</li>
       </ul>
 
@@ -120,12 +128,19 @@ export function OccupancyMap({
         const all = flats.flatMap((f) => f.rows.flatMap((r) => r.blocks));
         const booked = all.filter((x) => x.state === "booked").length;
         const vacant = all.filter((x) => x.state === "vacant").length;
+        const owing = all.filter((x) => dueOf(x) > 0).length;
         return (
           <article key={b.id} className={s.building}>
             <header>
               <h3>{b.name}</h3>
               <p>
                 {toBn(booked)} ভাড়া · <strong>{toBn(vacant)} খালি</strong>
+                {owing > 0 && (
+                  <span className={s.owingCount}>
+                    {" "}
+                    · {toBn(owing)}টিতে বাকি
+                  </span>
+                )}
               </p>
             </header>
             <div className={s.flats}>
@@ -144,15 +159,20 @@ export function OccupancyMap({
                           <button
                             key={x.key}
                             type="button"
-                            className={`${s.block} ${s[x.state]}`}
+                            className={`${s.block} ${s[dueOf(x) > 0 ? "owes" : x.state]}`}
                             aria-pressed={picked?.key === x.key}
-                            aria-label={`${x.title}: ${stateInfo[x.state].label}`}
-                            title={`${x.title}\n${x.occupant?.name ?? stateInfo[x.state].label}`}
+                            aria-label={`${x.title}: ${stateInfo[x.state].label}${dueOf(x) > 0 ? `, বাকি ${formatMoney(dueOf(x))}` : ""}`}
+                            title={`${x.title}\n${x.occupant?.name ?? stateInfo[x.state].label}${dueOf(x) > 0 ? `\nবাকি ${formatMoney(dueOf(x))}` : ""}`}
                             onClick={() =>
                               setPicked(picked?.key === x.key ? null : x)
                             }
                           >
                             {/^\d+$/.test(x.short) ? toBn(x.short) : x.short}
+                            {dueOf(x) > 0 && (
+                              <i className={s.mark} aria-hidden="true">
+                                !
+                              </i>
+                            )}
                           </button>
                         ))}
                       </div>
@@ -178,6 +198,13 @@ export function OccupancyMap({
                 : ""}
             </span>
           </div>
+          {picked.occupant && (
+            <strong className={s.amount}>
+              {dueOf(picked) > 0
+                ? `বাকি ${formatMoney(dueOf(picked))}`
+                : "কোনো বাকি নেই"}
+            </strong>
+          )}
           {picked.occupant && (
             <Link href={`/admin/tenancies/${picked.occupant.tenancy_id}`}>
               ভাড়াটিয়া দেখুন

@@ -41,6 +41,7 @@ export type Occupant = {
   tenancy_id: number;
   name: string;
   since: string;
+  due?: string;
 } | null;
 
 export type ExtraBill = { name: string; amount: string };
@@ -134,6 +135,7 @@ export type MonthFinance = {
   }[];
 };
 
+/** `due` is only sent by the occupancy map. */
 export type OccupancyBuilding = {
   id: number;
   name: string;
