@@ -111,7 +111,31 @@ export type Photo = {
   is_cover: boolean;
 };
 
+export type MonthFinance = {
+  month: string;
+  expected: string;
+  collected: string;
+  due: string;
+  pending: string;
+  bills: number;
+  paid_bills: number;
+  total_due: string;
+  owing_count: number;
+  by_kind: Record<
+    "SEAT" | "ROOM" | "FULL_FLAT",
+    { expected: string; collected: string }
+  >;
+  top_dues: {
+    id: number;
+    name: string;
+    mobile: string | null;
+    location: string[];
+    due: string;
+  }[];
+};
+
 export type Overview = {
+  finance: MonthFinance;
   totals: { buildings: number; flats: number; rooms: number; seats: number };
   rented: { seat: number; room: number; flat: number };
   available: { seat: number; room: number; flat: number };
