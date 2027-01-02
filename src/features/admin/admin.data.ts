@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   KeyRound,
+  Landmark,
   LayoutDashboard,
   Sparkles,
   Utensils,
@@ -42,6 +43,12 @@ export const adminNav: DashboardNavItem[] = [
     href: "/admin/buildings",
     icon: Building2,
     title: "বিল্ডিং ও আবাসন",
+  },
+  {
+    label: "অ্যাকাউন্ট ও ফাইন্যান্স",
+    href: "/admin/finance",
+    icon: Landmark,
+    title: "অ্যাকাউন্ট ও ফাইন্যান্স",
   },
   {
     label: "মিল ম্যানেজমেন্ট",
