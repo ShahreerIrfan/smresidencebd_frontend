@@ -1,4 +1,11 @@
-import { Bell, ChevronDown, CircleHelp, Building2, Menu } from "lucide-react";
+import {
+  Bell,
+  Building2,
+  ChevronDown,
+  CircleHelp,
+  ExternalLink,
+  Menu,
+} from "lucide-react";
 import Link from "next/link";
 import s from "./dashboard.module.css";
 
@@ -38,6 +45,21 @@ export function TopBar({
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
+
+      {!residentActions && (
+        <div className={s.actions}>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={s.iconButton}
+            aria-label="ওয়েবসাইট দেখুন"
+            title="ওয়েবসাইট দেখুন"
+          >
+            <ExternalLink size={20} strokeWidth={1.8} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       {residentActions && (
         <div className={s.actions}>
