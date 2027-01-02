@@ -69,6 +69,7 @@ function Row({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const method = paymentMethods[x.method] ?? x.method;
+  const location = x.location.join(" → ");
 
   async function copy() {
     try {
@@ -92,8 +93,8 @@ function Row({
               {x.resident.name}
               {x.by_admin && <span className={s.office}>অফিস</span>}
             </p>
-            <p className={s.sub}>
-              {[x.target, x.resident.mobile].filter(Boolean).join(" · ")}
+            <p className={s.sub} title={location}>
+              {location}
             </p>
           </div>
         </div>
@@ -148,6 +149,13 @@ function Row({
             advanceCovered={x.bill.advance_covered}
           />
           <div className={s.info}>
+            <p>{location}</p>
+            {x.resident.mobile && (
+              <p>
+                ফোন:{" "}
+                <a href={`tel:${x.resident.mobile}`}>{x.resident.mobile}</a>
+              </p>
+            )}
             <p>
               {Number(x.bill.balance) > 0
                 ? `এই বিলে এখনো বাকি ${formatMoney(x.bill.balance)}`

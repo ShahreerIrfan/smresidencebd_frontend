@@ -105,6 +105,7 @@ export type AdminPayment = {
   charge: number;
   resident: Person;
   target: string;
+  location: string[];
   by_admin: boolean;
   bill: BillLines & { amount: string; balance: string };
   period: string;
