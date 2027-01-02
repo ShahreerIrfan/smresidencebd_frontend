@@ -57,6 +57,17 @@ export function RentSummaryCard({ rent }: { rent: DashboardRent | null }) {
               {formatMoney(rent.paid)} / {formatMoney(rent.amount)}
             </p>
           )}
+          {rent && (rent.extra_bills_detail ?? []).length > 0 && (
+            <p className={s.summaryMeta}>
+              {rent.advance_covered
+                ? "মূল ভাড়া: অ্যাডভান্স সমন্বিত"
+                : `মূল ভাড়া: ${formatMoney(rent.base_rent)}`}
+              {" · "}
+              {(rent.extra_bills_detail ?? [])
+                .map((b) => `${b.name}: ${formatMoney(b.amount)}`)
+                .join(" · ")}
+            </p>
+          )}
           {rent && (
             <>
               <p className={s.summaryMeta}>

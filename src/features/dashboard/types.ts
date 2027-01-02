@@ -32,6 +32,10 @@ export type DashboardRent = {
   period: string | null;
   status: "NO_CHARGE" | "UNPAID" | "PARTIAL" | "PAID" | "OVERDUE";
   amount: string | null;
+  base_rent?: string | null;
+  extra_bills_amount?: string | null;
+  extra_bills_detail?: { name: string; amount: string }[];
+  advance_covered?: boolean;
   paid: string | null;
   percent_paid: number;
   next_due_date: string;
