@@ -86,6 +86,7 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
   grid-template-areas:
     "who details money"
+    "bill bill bill"
     "actions actions actions";
   gap: 14px 20px;
   align-items: center;
@@ -226,6 +227,11 @@
   font-weight: 700;
 }
 
+.bill {
+  grid-area: bill;
+  min-width: 0;
+}
+
 .actions {
   grid-area: actions;
   display: flex;
@@ -294,6 +300,7 @@
     grid-template-areas:
       "who money"
       "details details"
+      "bill bill"
       "actions actions";
   }
 }
@@ -305,6 +312,7 @@
       "who"
       "money"
       "details"
+      "bill"
       "actions";
   }
 

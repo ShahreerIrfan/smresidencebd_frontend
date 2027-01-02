@@ -81,7 +81,13 @@ export type Resident = {
   has_active_tenancy: boolean;
 };
 
-export type AdminCharge = {
+type BillLines = {
+  extra_bills_amount: string;
+  extra_bills_detail: { name: string; amount: string | number }[];
+  advance_covered: boolean;
+};
+
+export type AdminCharge = BillLines & {
   id: number;
   tenancy: number;
   resident: Person;
@@ -99,6 +105,7 @@ export type AdminPayment = {
   charge: number;
   resident: Person;
   target: string;
+  bill: BillLines & { amount: string; balance: string };
   period: string;
   amount: string;
   method: string;

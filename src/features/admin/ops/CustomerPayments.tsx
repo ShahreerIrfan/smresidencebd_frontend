@@ -7,6 +7,7 @@ import { api } from "@/lib/auth/client";
 import { Loading, LoadError, MoreButton } from "../../dashboard/pages/Ui";
 import { usePaged } from "../../dashboard/pages/usePaged";
 import { errorText } from "../adminApi";
+import { BillBreakdown } from "./BillBreakdown";
 import s from "./CustomerPayments.module.css";
 import { paymentMethods, paymentStatus } from "./labels";
 import { Message } from "./StatusTabs";
@@ -82,6 +83,20 @@ function PaymentCard({
       <div className={s.money}>
         <p className={s.amount}>{formatMoney(x.amount)}</p>
         <span className={s.status}>{label}</span>
+      </div>
+
+      <div className={s.bill}>
+        <BillBreakdown
+          total={x.bill.amount}
+          extraTotal={x.bill.extra_bills_amount}
+          extras={x.bill.extra_bills_detail}
+          advanceCovered={x.bill.advance_covered}
+        />
+        <p className={s.meta}>
+          {Number(x.bill.balance) > 0
+            ? `এই বিলে এখনো বাকি ${formatMoney(x.bill.balance)}`
+            : "এই বিলে কোনো বাকি নেই"}
+        </p>
       </div>
 
       <div className={s.actions}>

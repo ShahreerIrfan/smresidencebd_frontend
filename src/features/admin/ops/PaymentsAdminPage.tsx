@@ -13,6 +13,7 @@ import {
 } from "../../dashboard/pages/Ui";
 import { usePaged } from "../../dashboard/pages/usePaged";
 import { errorText } from "../adminApi";
+import { BillBreakdown } from "./BillBreakdown";
 import { CustomerPayments } from "./CustomerPayments";
 import { chargeStatus, paymentMethods } from "./labels";
 import { Message, StatusTabs } from "./StatusTabs";
@@ -184,6 +185,14 @@ function Bills() {
                     </p>
                   </div>
                   <Pill tone={tone}>{label}</Pill>
+                </div>
+                <div style={{ marginTop: 8 }}>
+                  <BillBreakdown
+                    total={c.amount}
+                    extraTotal={c.extra_bills_amount}
+                    extras={c.extra_bills_detail}
+                    advanceCovered={c.advance_covered}
+                  />
                 </div>
                 <p className={p.itemBody}>
                   বিল {formatMoney(c.amount)} · পরিশোধ{" "}

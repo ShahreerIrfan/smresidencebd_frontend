@@ -1,0 +1,36 @@
+.bill {
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f6f8f5;
+  font-size: 15px;
+}
+
+.bill > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 0;
+}
+
+.bill dt {
+  min-width: 0;
+  color: #5b6b62;
+  overflow-wrap: anywhere;
+}
+
+.bill dd {
+  color: var(--deep-green);
+  white-space: nowrap;
+}
+
+.bill .total {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed #b9c4bd;
+  font-weight: 700;
+}
+
+.bill .total dt {
+  color: var(--deep-green);
+}
