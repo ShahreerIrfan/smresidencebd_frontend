@@ -1355,3 +1355,26 @@
   font: inherit;
   font-size: 13.5px;
 }
+
+.webToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(13, 36, 25, 0.14);
+  background: #fafbf9;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--deep-green);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.webToggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--deep-green);
+  cursor: pointer;
+}

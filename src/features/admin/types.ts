@@ -50,6 +50,7 @@ export type TreeSeat = {
   seat_number: string;
   rent: string;
   extra_bills?: ExtraBill[];
+  show_on_website?: boolean;
   size_sqft: number | null;
   attached_bath: boolean;
   balcony: boolean;
@@ -66,6 +67,7 @@ export type TreeRoom = {
   room_number: string;
   whole_rent: string | null;
   extra_bills?: ExtraBill[];
+  show_on_website?: boolean;
   status: Status;
   size_sqft: number | null;
   attached_bath: boolean;
@@ -88,6 +90,7 @@ export type TreeFlat = {
   flat_type: FlatType;
   whole_rent: string | null;
   extra_bills?: ExtraBill[];
+  show_on_website?: boolean;
   status: Status;
   size_sqft: number | null;
   bedrooms: number;

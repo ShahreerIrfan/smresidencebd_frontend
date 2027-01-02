@@ -439,6 +439,16 @@ function SeatRow({
             onSelect={(c) => onAssign("seat", seat.id, c.id)}
           />
         )}
+        <label className={s.webToggle}>
+          <input
+            type="checkbox"
+            checked={seat.show_on_website !== false}
+            onChange={(e) =>
+              void patch({ show_on_website: e.target.checked })
+            }
+          />
+          <span>ওয়েবসাইটে দেখান</span>
+        </label>
       </div>
       {editing && (
         <EditForm
@@ -838,6 +848,18 @@ function FlatCard({
           />
           <EditButton open={editing} onClick={() => setEditing((x) => !x)} />
           <Del what={name} path={`/admin/flats/${flat.id}/`} act={act} />
+          {whole && (
+            <label className={s.webToggle}>
+              <input
+                type="checkbox"
+                checked={flat.show_on_website !== false}
+                onChange={(e) =>
+                  void patch({ show_on_website: e.target.checked })
+                }
+              />
+              <span>ওয়েবসাইটে দেখান</span>
+            </label>
+          )}
         </div>
       </div>
       {photosOpen && (
