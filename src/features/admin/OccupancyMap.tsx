@@ -10,7 +10,7 @@ export const seatStates = ["booked", "vacant", "off"] as const;
 export type State = (typeof seatStates)[number];
 
 export const stateInfo: Record<State, { label: string; color: string }> = {
-  booked: { label: "ভাড়া হয়েছে", color: "#2a78d6" },
+  booked: { label: "ভাড়া হয়েছে", color: "#1f7a44" },
   vacant: { label: "খালি", color: "#eb6834" },
   off: { label: "বন্ধ / রক্ষণাবেক্ষণ", color: "#b7bdb9" },
 };
