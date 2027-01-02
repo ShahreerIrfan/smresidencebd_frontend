@@ -358,10 +358,6 @@ function summaryOf(flat: TreeFlat): string {
         ? "খালি"
         : "ভাড়া দেওয়া যাচ্ছে না";
   const rooms = flat.rooms;
-  if (flat.flat_type === "ROOMS") {
-    const free = rooms.filter((r) => r.available).length;
-    return `${toBn(rooms.length)}টি রুম · ${toBn(free)}টি খালি`;
-  }
   const seats = rooms.flatMap((r) => r.seats);
   const free = seats.filter((x) => x.available).length;
   return `${toBn(rooms.length)}টি রুম · ${toBn(seats.length)}টি সিট · ${toBn(free)}টি খালি`;
@@ -948,15 +944,6 @@ function FlatCard({
               label="রুম"
               fields={[
                 { key: "room_number", label: "রুম নম্বর" },
-                ...(flat.flat_type === "ROOMS"
-                  ? [
-                      {
-                        key: "whole_rent",
-                        label: "রুমের ভাড়া (৳)",
-                        money: true,
-                      },
-                    ]
-                  : []),
                 {
                   key: "size_sqft",
                   label: "আয়তন (বর্গফুট)",
@@ -1007,10 +994,7 @@ function FlatCard({
                   api.post("/admin/rooms/", {
                     unit: flat.id,
                     room_number: v.room_number.trim(),
-                    whole_rent:
-                      flat.flat_type === "ROOMS"
-                        ? orNull(v.whole_rent ?? "")
-                        : null,
+                    whole_rent: null,
                     size_sqft: v.size_sqft?.trim()
                       ? Number(v.size_sqft)
                       : null,
@@ -1069,8 +1053,6 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
     const seats = type === "HOSTEL" ? Number(v.seats) || 0 : 0;
     if (type === "WHOLE" && !(Number(v.whole_rent) > 0))
       return setProblem("ফ্ল্যাটের ভাড়া দিন।");
-    if (type === "ROOMS" && rooms > 0 && !(Number(v.roomRent) > 0))
-      return setProblem("প্রতি রুমের ভাড়া দিন।");
     if (type === "HOSTEL" && seats > 0 && !(Number(v.seatRent) > 0))
       return setProblem("প্রতি সিটের ভাড়া দিন।");
     setProblem(null);
@@ -1093,7 +1075,7 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
           furnishing: v.furnishing,
           rooms: Array.from({ length: rooms }, (_, i) => ({
             room_number: String(i + 1),
-            whole_rent: type === "ROOMS" ? orNull(v.roomRent) : null,
+            whole_rent: null,
             seats: Array.from({ length: seats }, (_, j) => ({
               seat_number: String(j + 1),
               rent: v.seatRent,
@@ -1238,15 +1220,6 @@ function AddFlat({ buildingId, act }: { buildingId: number; act: Act }) {
                 />
               </Field>
             )}
-            {type === "ROOMS" && (
-              <Field label="প্রতি রুমের মাসিক ভাড়া (৳)">
-                <input
-                  inputMode="decimal"
-                  value={v.roomRent}
-                  onChange={set("roomRent")}
-                />
-              </Field>
-            )}
             {type === "HOSTEL" && (
               <>
                 <Field label="প্রতি রুমে কয়টি সিট">
@@ -1380,7 +1353,6 @@ export function TreeEditor({
                 [
                   ["ALL", "সব"],
                   ["HOSTEL", "হোস্টেল"],
-                  ["ROOMS", "রুম ভিত্তিক"],
                   ["WHOLE", "পুরো ফ্ল্যাট"],
                 ] as const
               ).map(([val, label]) => (

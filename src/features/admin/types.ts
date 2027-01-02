@@ -1,6 +1,6 @@
 export type Status = "AVAILABLE" | "MAINTENANCE";
 
-export type FlatType = "HOSTEL" | "ROOMS" | "WHOLE";
+export type FlatType = "HOSTEL" | "WHOLE";
 
 export const flatTypeInfo: Record<
   FlatType,
@@ -10,11 +10,6 @@ export const flatTypeInfo: Record<
     title: "হোস্টেল",
     hint: "রুমের ভেতরে সিট, প্রতি সিটে আলাদা ভাড়া",
     unit: "সিট ভিত্তিক",
-  },
-  ROOMS: {
-    title: "রুম ভিত্তিক",
-    hint: "ফ্ল্যাটের ভেতরে রুম, প্রতি রুমে আলাদা ভাড়া",
-    unit: "রুম ভিত্তিক",
   },
   WHOLE: {
     title: "পুরো ফ্ল্যাট",

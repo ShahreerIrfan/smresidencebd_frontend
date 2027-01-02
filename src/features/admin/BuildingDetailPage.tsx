@@ -40,14 +40,10 @@ export function BuildingDetailPage({ id }: { id: number }) {
   const rooms = flats.flatMap((f) => f.rooms);
   const seats = rooms.flatMap((r) => r.seats);
   const freeSeats = seats.filter((x) => x.available).length;
-  const freeRooms = flats
-    .filter((f) => f.flat_type === "ROOMS")
-    .flatMap((f) => f.rooms)
-    .filter((r) => r.available).length;
   const freeWholeFlats = flats.filter(
     (f) => f.flat_type === "WHOLE" && f.available,
   ).length;
-  const totalAvailable = freeSeats + freeRooms + freeWholeFlats;
+  const totalAvailable = freeSeats + freeWholeFlats;
   const b = building.data;
   const coverPhoto =
     photos.data?.find((ph) => ph.is_cover) ?? photos.data?.[0] ?? null;
